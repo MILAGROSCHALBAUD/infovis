@@ -1,11 +1,103 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mis trabajos de infovis</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #1e293b;
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #475569;
+    }
+
+    section {
+      margin-top: 32px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+    }
+
+    .grafico {
+      margin: 0 0 16px;
+      padding: clamp(8px, 2vw, 16px);
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .grafico img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+  </style>
 </head>
 <body>
-   <h1> Hola mundo! <h1/>
+  <main>
+    <header>
+      <h1>Hola mundo!</h1>
+      <p>Mis trabajos de infovis · Milagros Chalbaud</p>
+    </header>
+
+    <section>
+      <h2>RAWGraphs</h2>
+
+      <figure class="grafico">
+        <img src="./sankey.svg"
+             alt="Diagrama de Sankey de los flujos de energía del Reino Unido">
+      </figure>
+
+      <figure class="grafico">
+        <img src="./bumpchart.svg"
+             alt="Bumpchart de los ingresos de la industria musical por formato">
+      </figure>
+    </section>
+
+    <section>
+      <h2>Flourish Studio</h2>
+
+      <div class="grafico">
+        <div class="flourish-embed flourish-chart"
+             data-src="visualisation/31110682">
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/31110682/thumbnail"
+                 alt="Gráfico de líneas de las tasas de mortalidad por causa en la guerra de Crimea">
+          </noscript>
+        </div>
+      </div>
+
+      <div class="grafico">
+        <div class="flourish-embed flourish-chart"
+             data-src="visualisation/31110923">
+          <noscript>
+            <img src="https://public.flourish.studio/visualisation/31110923/thumbnail"
+                 alt="Gráfico de áreas de las tasas de mortalidad por causa en la guerra de Crimea">
+          </noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://public.flourish.studio/resources/embed.js"></script>
 </body>
 </html>
