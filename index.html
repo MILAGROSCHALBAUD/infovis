@@ -44,7 +44,8 @@
       border-radius: 12px;
     }
 
-    .grafico img {
+    .grafico img,
+    .grafico object {
       display: block;
       max-width: 100%;
       height: auto;
@@ -63,13 +64,19 @@
       <h2>RAWGraphs</h2>
 
       <figure class="grafico">
-        <img src="./sankey.svg"
-             alt="Diagrama de Sankey de los flujos de energía del Reino Unido">
+        <object data="./sankey.svg"
+                type="image/svg+xml"
+                aria-label="Diagrama de Sankey de los flujos de energía del Reino Unido">
+          <a href="./sankey.svg">Abrir el diagrama de Sankey</a>
+        </object>
       </figure>
 
       <figure class="grafico">
-        <img src="./bumpchart.svg"
-             alt="Bumpchart de los ingresos de la industria musical por formato">
+        <object data="./bumpchart.svg"
+                type="image/svg+xml"
+                aria-label="Bumpchart de los ingresos de la industria musical por formato">
+          <a href="./bumpchart.svg">Abrir el gráfico de ingresos por formato</a>
+        </object>
       </figure>
     </section>
 
