@@ -1,0 +1,305 @@
+
+<section>
+  <div id="pizza-divide">
+    <style>
+      #pizza-divide {
+        background: #fffcf5;
+        border-radius: 16px;
+        padding: 25px;
+        font-family: Arial, sans-serif;
+        color: #302b25;
+      }
+
+      #pizza-divide h2 {
+        font-family: Georgia, serif;
+        font-size: clamp(28px, 5vw, 46px);
+        margin: 0;
+      }
+
+      #pizza-divide .subtitle {
+        color: #81776b;
+        font-size: 16px;
+        margin-top: 8px;
+      }
+
+      #pizza-divide .legend {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 25px 0 10px;
+        font-size: 14px;
+      }
+
+      #pizza-divide .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+
+      #pizza-divide svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      #pizza-divide circle {
+        cursor: pointer;
+        transition: r 0.2s;
+      }
+
+      #pizza-divide circle:hover {
+        r: 10;
+      }
+
+      #pizza-divide .insights {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        border-top: 1px solid #ddd5c8;
+        padding-top: 20px;
+        text-align: center;
+      }
+
+      #pizza-divide .number {
+        font-family: Georgia, serif;
+        font-size: clamp(22px, 4vw, 36px);
+        font-weight: bold;
+      }
+
+      #pizza-divide .detail {
+        font-size: 12px;
+        color: #81776b;
+        margin-top: 5px;
+      }
+
+      #pizza-divide .source {
+        font-size: 11px;
+        color: #81776b;
+        margin-top: 25px;
+      }
+    </style>
+
+    <h2>The Pizza Divide 🍕</h2>
+
+    <p class="subtitle">
+      Same pizza, different tastes.
+    </p>
+
+    <p>
+      How pizza topping preferences differ
+      between men and women.
+    </p>
+
+    <div class="legend">
+      <span>
+        <span class="dot"
+          style="background:#D66D45"></span>
+        Male
+      </span>
+
+      <span>
+        <span class="dot"
+          style="background:#42988A"></span>
+        Female
+      </span>
+    </div>
+
+    <svg id="pizza-chart"
+         viewBox="0 0 760 730"
+         xmlns="http://www.w3.org/2000/svg"
+         role="img"
+         aria-label="Pizza topping preferences by gender">
+    </svg>
+
+    <div class="insights">
+      <div>
+        <div class="number" style="color:#D66D45">
+          +21 pp
+        </div>
+        <div class="detail">
+          Beef · Male preference
+        </div>
+      </div>
+
+      <div>
+        <div class="number" style="color:#42988A">
+          +12 pp
+        </div>
+        <div class="detail">
+          Spinach · Female preference
+        </div>
+      </div>
+
+      <div>
+        <div class="number">
+          1 pp
+        </div>
+        <div class="detail">
+          Onion · Shared taste
+        </div>
+      </div>
+    </div>
+
+    <p class="source">
+      Source: Pizza topping preferences dataset.
+      Values assumed to represent percentages.
+      Differences expressed in percentage points (pp).
+    </p>
+
+    <script>
+      (() => {
+        const data = [
+          ["Mushrooms", 63, 68],
+          ["Onion", 62, 63],
+          ["Ham", 66, 56],
+          ["Peppers", 63, 57],
+          ["Chicken", 60, 52],
+          ["Pepperoni", 66, 46],
+          ["Tomato", 49, 54],
+          ["Bacon", 56, 43],
+          ["Pineapple", 40, 44],
+          ["Sweetcorn", 38, 46],
+          ["Beef", 47, 26],
+          ["Olives", 33, 32],
+          ["Chillies", 42, 22],
+          ["Jalapenos", 39, 21],
+          ["Spinach", 20, 32],
+          ["Pork", 34, 17],
+          ["Tuna", 23, 21],
+          ["Anchovies", 21, 15],
+          ["Something else", 12, 10]
+        ];
+
+        data.sort(
+          (a, b) => (b[1] - b[2]) - (a[1] - a[2])
+        );
+
+        const svg = document.getElementById("pizza-chart");
+        const ns = "http://www.w3.org/2000/svg";
+
+        const maleColor = "#D66D45";
+        const femaleColor = "#42988A";
+
+        const x = value => 155 + value * 6.5;
+
+        function add(tag, attrs, text) {
+          const el = document.createElementNS(ns, tag);
+
+          Object.entries(attrs).forEach(([key, value]) => {
+            el.setAttribute(key, value);
+          });
+
+          if (text !== undefined) {
+            el.textContent = text;
+          }
+
+          svg.appendChild(el);
+          return el;
+        }
+
+        // Grid and percentage labels
+        for (let tick = 0; tick <= 80; tick += 20) {
+          add("line", {
+            x1: x(tick),
+            x2: x(tick),
+            y1: 35,
+            y2: 675,
+            stroke: "#ded7cc",
+            "stroke-dasharray": "4 4"
+          });
+
+          add("text", {
+            x: x(tick),
+            y: 22,
+            "text-anchor": "middle",
+            "font-size": 13,
+            fill: "#81776b"
+          }, tick + "%");
+        }
+
+        add("text", {
+          x: 740,
+          y: 22,
+          "text-anchor": "end",
+          "font-size": 12,
+          fill: "#81776b"
+        }, "Gap (pp)");
+
+        // Draw each topping
+        data.forEach(([name, male, female], i) => {
+          const y = 52 + i * 34;
+          const gap = male - female;
+
+          const color = gap > 0
+            ? maleColor
+            : femaleColor;
+
+          // Topping label
+          add("text", {
+            x: 140,
+            y: y + 5,
+            "text-anchor": "end",
+            "font-size": 14,
+            fill: "#302b25"
+          }, name);
+
+          // Connecting line
+          add("line", {
+            x1: x(male),
+            x2: x(female),
+            y1: y,
+            y2: y,
+            stroke: color,
+            "stroke-width": 5,
+            "stroke-linecap": "round",
+            opacity: 0.35
+          });
+
+          // Male point
+          const m = add("circle", {
+            cx: x(male),
+            cy: y,
+            r: 6,
+            fill: maleColor
+          });
+
+          const mt = document.createElementNS(ns, "title");
+          mt.textContent = `${name} — Male: ${male}%`;
+          m.appendChild(mt);
+
+          // Female point
+          const f = add("circle", {
+            cx: x(female),
+            cy: y,
+            r: 6,
+            fill: femaleColor
+          });
+
+          const ft = document.createElementNS(ns, "title");
+          ft.textContent = `${name} — Female: ${female}%`;
+          f.appendChild(ft);
+
+          // Difference label
+          add("text", {
+            x: 740,
+            y: y + 5,
+            "text-anchor": "end",
+            "font-size": 14,
+            "font-weight": "bold",
+            fill: color
+          }, (gap > 0 ? "+" : "") + gap);
+        });
+
+        add("text", {
+          x: 415,
+          y: 710,
+          "text-anchor": "middle",
+          "font-size": 13,
+          fill: "#81776b"
+        }, "Preference (%)");
+      })();
+    </script>
+  </div>
+</section>
