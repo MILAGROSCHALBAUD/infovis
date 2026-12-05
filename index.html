@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -51,6 +52,12 @@
       height: auto;
       margin: 0 auto;
     }
+
+    .grafico iframe {
+      display: block;
+      width: 100%;
+      border: none;
+    }
   </style>
 </head>
 <body>
@@ -60,6 +67,7 @@
       <p>Mis trabajos de infovis · Milagros Chalbaud</p>
     </header>
 
+    <!-- RAWGraphs -->
     <section>
       <h2>RAWGraphs</h2>
 
@@ -80,6 +88,7 @@
       </figure>
     </section>
 
+    <!-- Flourish Studio -->
     <section>
       <h2>Flourish Studio</h2>
 
@@ -103,8 +112,65 @@
         </div>
       </div>
     </section>
+
+    <!-- Datawrapper -->
+    <section>
+      <h2>Datawrapper</h2>
+
+      <div class="grafico">
+        <iframe
+          title="What Toppings Do Men and Women Choose for Their Pizza?"
+          aria-label="Range Plot"
+          id="datawrapper-chart-t9hNt"
+          src="https://datawrapper.dwcdn.net/t9hNt/1/"
+          scrolling="no"
+          frameborder="0"
+          style="width: 0; min-width: 100% !important; border: none;"
+          height="425"
+          data-external="1">
+        </iframe>
+      </div>
+
+      <div class="grafico">
+        <iframe
+          title="What Toppings Do Men and Women Choose for Their Pizza?"
+          aria-label="Range Plot"
+          id="datawrapper-chart-b5NeI"
+          src="https://datawrapper.dwcdn.net/b5NeI/1/"
+          scrolling="no"
+          frameborder="0"
+          style="width: 0; min-width: 100% !important; border: none;"
+          height="425"
+          data-external="1">
+        </iframe>
+      </div>
+    </section>
+
   </main>
 
+  <!-- Script de Flourish -->
   <script src="https://public.flourish.studio/resources/embed.js"></script>
+
+  <!-- Script de Datawrapper -->
+  <script type="text/javascript">
+    (function () {
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data["datawrapper-height"] !== undefined) {
+          var iframes = document.querySelectorAll("iframe");
+
+          for (var chartId in e.data["datawrapper-height"]) {
+            for (var i = 0; i < iframes.length; i++) {
+              if (iframes[i].contentWindow === e.source) {
+                iframes[i].style.height =
+                  e.data["datawrapper-height"][chartId] + "px";
+              }
+            }
+          }
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
+
