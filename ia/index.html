@@ -1,305 +1,702 @@
 
-<section>
-  <div id="pizza-divide">
-    <style>
-      #pizza-divide {
-        background: #fffcf5;
-        border-radius: 16px;
-        padding: 25px;
-        font-family: Arial, sans-serif;
-        color: #302b25;
-      }
 
-      #pizza-divide h2 {
-        font-family: Georgia, serif;
-        font-size: clamp(28px, 5vw, 46px);
-        margin: 0;
-      }
+<section id="pizza-divide">
 
-      #pizza-divide .subtitle {
-        color: #81776b;
-        font-size: 16px;
-        margin-top: 8px;
-      }
+<style>
+#pizza-divide {
+  background: #fffcf5;
+  color: #302b25;
+  padding: 28px;
+  border-radius: 18px;
+  font-family: Arial, sans-serif;
+}
 
-      #pizza-divide .legend {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 25px 0 10px;
-        font-size: 14px;
-      }
+#pizza-divide h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 4vw, 44px);
+  margin: 0;
+}
 
-      #pizza-divide .dot {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        margin-right: 6px;
-      }
+#pizza-divide .subtitle {
+  color: #81776b;
+  margin: 10px 0 24px;
+}
 
-      #pizza-divide svg {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
+#pizza-divide .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
 
-      #pizza-divide circle {
-        cursor: pointer;
-        transition: r 0.2s;
-      }
+#pizza-divide button,
+#pizza-divide select,
+#pizza-divide input {
+  border: 1px solid #ddd5c8;
+  border-radius: 8px;
+  background: white;
+  color: #302b25;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: inherit;
+}
 
-      #pizza-divide circle:hover {
-        r: 10;
-      }
+#pizza-divide button,
+#pizza-divide select {
+  cursor: pointer;
+}
 
-      #pizza-divide .insights {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 15px;
-        border-top: 1px solid #ddd5c8;
-        padding-top: 20px;
-        text-align: center;
-      }
+#pizza-divide button.active {
+  background: #302b25;
+  color: white;
+  border-color: #302b25;
+}
 
-      #pizza-divide .number {
-        font-family: Georgia, serif;
-        font-size: clamp(22px, 4vw, 36px);
-        font-weight: bold;
-      }
+#pizza-divide button:hover {
+  border-color: #D66D45;
+}
 
-      #pizza-divide .detail {
-        font-size: 12px;
-        color: #81776b;
-        margin-top: 5px;
-      }
+#pizza-divide .legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 20px 0;
+  font-size: 13px;
+}
 
-      #pizza-divide .source {
-        font-size: 11px;
-        color: #81776b;
-        margin-top: 25px;
-      }
-    </style>
+#pizza-divide .dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
 
-    <h2>The Pizza Divide  by ChatGPT 🍕</h2>
+#pizza-divide .chart-wrapper {
+  position: relative;
+}
 
-    <p class="subtitle">
-      Same pizza, different tastes.
-    </p>
+#pizza-divide svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
-    <p>
-      How pizza topping preferences differ
-      between men and women.
-    </p>
+#pizza-divide .topping-row {
+  cursor: pointer;
+}
 
-    <div class="legend">
-      <span>
-        <span class="dot"
-          style="background:#D66D45"></span>
-        Male
-      </span>
+#pizza-divide .topping-row:hover .row-bg {
+  fill: #eee6d8;
+}
 
-      <span>
-        <span class="dot"
-          style="background:#42988A"></span>
-        Female
-      </span>
+#pizza-divide .topping-row:hover circle {
+  stroke: white;
+  stroke-width: 2;
+}
+
+#pizza-tooltip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  background: #302b25;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  z-index: 10;
+  box-shadow: 0 4px 15px #0002;
+}
+
+#pizza-divide .insights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  text-align: center;
+  border-top: 1px solid #ddd5c8;
+  padding-top: 22px;
+  margin-top: 15px;
+}
+
+#pizza-divide .number {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: bold;
+}
+
+#pizza-divide .detail,
+#pizza-divide .source {
+  font-size: 12px;
+  color: #81776b;
+}
+
+#pizza-divide .source {
+  margin-top: 25px;
+  line-height: 1.6;
+}
+
+#pizza-divide .counter {
+  font-size: 12px;
+  color: #81776b;
+  text-align: right;
+}
+
+#pizza-divide .selected-detail {
+  background: #f1eadd;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 500px) {
+  #pizza-divide {
+    padding: 15px;
+  }
+
+  #pizza-divide .controls {
+    gap: 6px;
+  }
+
+  #pizza-divide input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+</style>
+
+<h2>The Pizza Divide 🍕 — ChatGPT Version</h2>
+
+<p class="subtitle">
+  Same pizza, different tastes.
+  Explore how pizza topping preferences differ
+  between men and women.
+</p>
+
+<!-- Filters -->
+
+<div class="controls" id="pizza-filters">
+  <button class="active" data-filter="all">
+    All toppings
+  </button>
+
+  <button data-filter="male">
+    Male favorites
+  </button>
+
+  <button data-filter="female">
+    Female favorites
+  </button>
+
+  <button data-filter="shared">
+    Shared tastes
+  </button>
+</div>
+
+<!-- Sorting and search -->
+
+<div class="controls">
+  <select id="pizza-sort">
+    <option value="gap">
+      Sort by preference gap
+    </option>
+
+    <option value="total">
+      Sort by total popularity
+    </option>
+
+    <option value="male">
+      Sort by male popularity
+    </option>
+
+    <option value="female">
+      Sort by female popularity
+    </option>
+
+    <option value="alphabetical">
+      Sort alphabetically
+    </option>
+  </select>
+
+  <input
+    id="pizza-search"
+    type="search"
+    placeholder="Search topping..."
+  >
+
+  <button id="pizza-reset">
+    ↻ Reset
+  </button>
+</div>
+
+<!-- Legend -->
+
+<div class="legend">
+  <span>
+    <span class="dot"
+      style="background:#D66D45"></span>
+    Male
+  </span>
+
+  <span>
+    <span class="dot"
+      style="background:#42988A"></span>
+    Female
+  </span>
+</div>
+
+<p class="counter" id="pizza-counter"></p>
+
+<!-- Chart -->
+
+<div class="chart-wrapper" id="pizza-wrapper">
+
+  <svg
+    id="pizza-chart"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="Interactive pizza topping preferences chart">
+  </svg>
+
+  <div id="pizza-tooltip"></div>
+
+</div>
+
+<!-- Selected topping -->
+
+<div class="selected-detail" id="pizza-selected">
+  Click on any topping to explore its statistics.
+</div>
+
+<!-- Main findings -->
+
+<div class="insights">
+
+  <div>
+    <div class="number" style="color:#D66D45">
+      +21 pp
     </div>
-
-    <svg id="pizza-chart"
-         viewBox="0 0 760 730"
-         xmlns="http://www.w3.org/2000/svg"
-         role="img"
-         aria-label="Pizza topping preferences by gender">
-    </svg>
-
-    <div class="insights">
-      <div>
-        <div class="number" style="color:#D66D45">
-          +21 pp
-        </div>
-        <div class="detail">
-          Beef · Male preference
-        </div>
-      </div>
-
-      <div>
-        <div class="number" style="color:#42988A">
-          +12 pp
-        </div>
-        <div class="detail">
-          Spinach · Female preference
-        </div>
-      </div>
-
-      <div>
-        <div class="number">
-          1 pp
-        </div>
-        <div class="detail">
-          Onion · Shared taste
-        </div>
-      </div>
+    <div class="detail">
+      Beef · Male preference
     </div>
-
-    <p class="source">
-      Source: Pizza topping preferences dataset.
-      Values assumed to represent percentages.
-      Differences expressed in percentage points (pp).
-    </p>
-
-    <script>
-      (() => {
-        const data = [
-          ["Mushrooms", 63, 68],
-          ["Onion", 62, 63],
-          ["Ham", 66, 56],
-          ["Peppers", 63, 57],
-          ["Chicken", 60, 52],
-          ["Pepperoni", 66, 46],
-          ["Tomato", 49, 54],
-          ["Bacon", 56, 43],
-          ["Pineapple", 40, 44],
-          ["Sweetcorn", 38, 46],
-          ["Beef", 47, 26],
-          ["Olives", 33, 32],
-          ["Chillies", 42, 22],
-          ["Jalapenos", 39, 21],
-          ["Spinach", 20, 32],
-          ["Pork", 34, 17],
-          ["Tuna", 23, 21],
-          ["Anchovies", 21, 15],
-          ["Something else", 12, 10]
-        ];
-
-        data.sort(
-          (a, b) => (b[1] - b[2]) - (a[1] - a[2])
-        );
-
-        const svg = document.getElementById("pizza-chart");
-        const ns = "http://www.w3.org/2000/svg";
-
-        const maleColor = "#D66D45";
-        const femaleColor = "#42988A";
-
-        const x = value => 155 + value * 6.5;
-
-        function add(tag, attrs, text) {
-          const el = document.createElementNS(ns, tag);
-
-          Object.entries(attrs).forEach(([key, value]) => {
-            el.setAttribute(key, value);
-          });
-
-          if (text !== undefined) {
-            el.textContent = text;
-          }
-
-          svg.appendChild(el);
-          return el;
-        }
-
-        // Grid and percentage labels
-        for (let tick = 0; tick <= 80; tick += 20) {
-          add("line", {
-            x1: x(tick),
-            x2: x(tick),
-            y1: 35,
-            y2: 675,
-            stroke: "#ded7cc",
-            "stroke-dasharray": "4 4"
-          });
-
-          add("text", {
-            x: x(tick),
-            y: 22,
-            "text-anchor": "middle",
-            "font-size": 13,
-            fill: "#81776b"
-          }, tick + "%");
-        }
-
-        add("text", {
-          x: 740,
-          y: 22,
-          "text-anchor": "end",
-          "font-size": 12,
-          fill: "#81776b"
-        }, "Gap (pp)");
-
-        // Draw each topping
-        data.forEach(([name, male, female], i) => {
-          const y = 52 + i * 34;
-          const gap = male - female;
-
-          const color = gap > 0
-            ? maleColor
-            : femaleColor;
-
-          // Topping label
-          add("text", {
-            x: 140,
-            y: y + 5,
-            "text-anchor": "end",
-            "font-size": 14,
-            fill: "#302b25"
-          }, name);
-
-          // Connecting line
-          add("line", {
-            x1: x(male),
-            x2: x(female),
-            y1: y,
-            y2: y,
-            stroke: color,
-            "stroke-width": 5,
-            "stroke-linecap": "round",
-            opacity: 0.35
-          });
-
-          // Male point
-          const m = add("circle", {
-            cx: x(male),
-            cy: y,
-            r: 6,
-            fill: maleColor
-          });
-
-          const mt = document.createElementNS(ns, "title");
-          mt.textContent = `${name} — Male: ${male}%`;
-          m.appendChild(mt);
-
-          // Female point
-          const f = add("circle", {
-            cx: x(female),
-            cy: y,
-            r: 6,
-            fill: femaleColor
-          });
-
-          const ft = document.createElementNS(ns, "title");
-          ft.textContent = `${name} — Female: ${female}%`;
-          f.appendChild(ft);
-
-          // Difference label
-          add("text", {
-            x: 740,
-            y: y + 5,
-            "text-anchor": "end",
-            "font-size": 14,
-            "font-weight": "bold",
-            fill: color
-          }, (gap > 0 ? "+" : "") + gap);
-        });
-
-        add("text", {
-          x: 415,
-          y: 710,
-          "text-anchor": "middle",
-          "font-size": 13,
-          fill: "#81776b"
-        }, "Preference (%)");
-      })();
-    </script>
   </div>
+
+  <div>
+    <div class="number" style="color:#42988A">
+      +12 pp
+    </div>
+    <div class="detail">
+      Spinach · Female preference
+    </div>
+  </div>
+
+  <div>
+    <div class="number">
+      1 pp
+    </div>
+    <div class="detail">
+      Onion · Shared taste
+    </div>
+  </div>
+
+</div>
+
+<p class="source">
+  Source: Pizza topping preferences dataset.
+  Values assumed to represent percentages.
+  Differences are expressed in percentage points (pp).
+  Shared tastes are defined as gaps of 2 pp or less.
+  Visualization created with ChatGPT.
+</p>
+
+<script>
+(() => {
+
+  const data = [
+    {name:"Mushrooms",total:65,male:63,female:68},
+    {name:"Onion",total:62,male:62,female:63},
+    {name:"Ham",total:61,male:66,female:56},
+    {name:"Peppers",total:60,male:63,female:57},
+    {name:"Chicken",total:56,male:60,female:52},
+    {name:"Pepperoni",total:56,male:66,female:46},
+    {name:"Tomato",total:51,male:49,female:54},
+    {name:"Bacon",total:49,male:56,female:43},
+    {name:"Pineapple",total:42,male:40,female:44},
+    {name:"Sweetcorn",total:42,male:38,female:46},
+    {name:"Beef",total:36,male:47,female:26},
+    {name:"Olives",total:33,male:33,female:32},
+    {name:"Chillies",total:31,male:42,female:22},
+    {name:"Jalapenos",total:30,male:39,female:21},
+    {name:"Spinach",total:26,male:20,female:32},
+    {name:"Pork",total:25,male:34,female:17},
+    {name:"Tuna",total:22,male:23,female:21},
+    {name:"Anchovies",total:18,male:21,female:15},
+    {name:"Something else",total:11,male:12,female:10}
+  ];
+
+  data.forEach(d => {
+    d.gap = d.male - d.female;
+  });
+
+  const svg = document.getElementById("pizza-chart");
+  const tooltip = document.getElementById("pizza-tooltip");
+  const wrapper = document.getElementById("pizza-wrapper");
+  const sort = document.getElementById("pizza-sort");
+  const search = document.getElementById("pizza-search");
+  const counter = document.getElementById("pizza-counter");
+  const selected = document.getElementById("pizza-selected");
+
+  const buttons = document.querySelectorAll(
+    "#pizza-filters button"
+  );
+
+  const ns = "http://www.w3.org/2000/svg";
+
+  const maleColor = "#D66D45";
+  const femaleColor = "#42988A";
+
+  let filter = "all";
+
+  const x = value => 155 + value * 6.5;
+
+  function add(tag, attrs, text, parent = svg) {
+
+    const el = document.createElementNS(ns, tag);
+
+    Object.entries(attrs).forEach(([key,value]) => {
+      el.setAttribute(key,value);
+    });
+
+    if (text !== undefined) {
+      el.textContent = text;
+    }
+
+    parent.appendChild(el);
+
+    return el;
+  }
+
+  function getData() {
+
+    let result = data.filter(d => {
+
+      const matchesSearch = d.name
+        .toLowerCase()
+        .includes(search.value.toLowerCase());
+
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "male" && d.gap > 2) ||
+        (filter === "female" && d.gap < -2) ||
+        (filter === "shared" && Math.abs(d.gap) <= 2);
+
+      return matchesSearch && matchesFilter;
+    });
+
+    switch(sort.value) {
+
+      case "gap":
+        result.sort((a,b) =>
+          Math.abs(b.gap) - Math.abs(a.gap));
+        break;
+
+      case "total":
+        result.sort((a,b) => b.total - a.total);
+        break;
+
+      case "male":
+        result.sort((a,b) => b.male - a.male);
+        break;
+
+      case "female":
+        result.sort((a,b) => b.female - a.female);
+        break;
+
+      case "alphabetical":
+        result.sort((a,b) =>
+          a.name.localeCompare(b.name));
+        break;
+    }
+
+    return result;
+  }
+
+  function showTooltip(event,d) {
+
+    const rect = wrapper.getBoundingClientRect();
+
+    tooltip.innerHTML = `
+      <strong>${d.name}</strong><br>
+      Total: ${d.total}%<br>
+      <span style="color:#F5A783">
+        Male: ${d.male}%
+      </span><br>
+      <span style="color:#83D5C6">
+        Female: ${d.female}%
+      </span><br>
+      Preference gap: ${Math.abs(d.gap)} pp
+    `;
+
+    tooltip.style.display = "block";
+
+    const left = Math.max(0, Math.min(
+      event.clientX - rect.left + 12,
+      rect.width - tooltip.offsetWidth
+    ));
+
+    tooltip.style.left = left + "px";
+
+    tooltip.style.top = Math.max(
+      0,
+      event.clientY - rect.top - tooltip.offsetHeight - 10
+    ) + "px";
+  }
+
+  function showDetails(d) {
+
+    let description;
+
+    if (d.gap > 2) {
+      description =
+        `Men prefer ${d.name.toLowerCase()} by
+         ${d.gap} percentage points.`;
+    } else if (d.gap < -2) {
+      description =
+        `Women prefer ${d.name.toLowerCase()} by
+         ${Math.abs(d.gap)} percentage points.`;
+    } else {
+      description =
+        "Both groups have very similar preferences.";
+    }
+
+    selected.innerHTML = `
+      <strong>${d.name}</strong><br>
+      Total: <b>${d.total}%</b> &nbsp;·&nbsp;
+      <span style="color:${maleColor}">
+        Male: <b>${d.male}%</b>
+      </span> &nbsp;·&nbsp;
+      <span style="color:${femaleColor}">
+        Female: <b>${d.female}%</b>
+      </span><br>
+      ${description}
+    `;
+  }
+
+  function render() {
+
+    const rows = getData();
+
+    const height = Math.max(
+      120,
+      rows.length * 34 + 85
+    );
+
+    svg.innerHTML = "";
+    svg.setAttribute("viewBox",`0 0 760 ${height}`);
+
+    tooltip.style.display = "none";
+
+    counter.textContent =
+      `Showing ${rows.length} of ${data.length} toppings`;
+
+    if (!rows.length) {
+
+      add("text",{
+        x:380,
+        y:65,
+        "text-anchor":"middle",
+        "font-size":16,
+        fill:"#81776b"
+      },"No matching toppings.");
+
+      return;
+    }
+
+    // Grid
+
+    for (let tick = 0; tick <= 80; tick += 20) {
+
+      add("line",{
+        x1:x(tick),
+        x2:x(tick),
+        y1:35,
+        y2:height-40,
+        stroke:"#ded7cc",
+        "stroke-dasharray":"4 4"
+      });
+
+      add("text",{
+        x:x(tick),
+        y:22,
+        "text-anchor":"middle",
+        "font-size":13,
+        fill:"#81776b"
+      },tick+"%");
+    }
+
+    add("text",{
+      x:740,
+      y:22,
+      "text-anchor":"end",
+      "font-size":12,
+      fill:"#81776b"
+    },"Gap (pp)");
+
+    // Dumbbell chart
+
+    rows.forEach((d,i) => {
+
+      const y = 52 + i * 34;
+
+      const color = d.gap > 0
+        ? maleColor
+        : femaleColor;
+
+      const group = add("g",{
+        class:"topping-row",
+        tabindex:"0",
+        role:"button",
+        "aria-label":
+          `${d.name}: Male ${d.male}%, Female ${d.female}%`
+      });
+
+      add("rect",{
+        x:0,
+        y:y-15,
+        width:760,
+        height:30,
+        rx:6,
+        fill:"transparent",
+        class:"row-bg"
+      },undefined,group);
+
+      add("text",{
+        x:140,
+        y:y+5,
+        "text-anchor":"end",
+        "font-size":14,
+        fill:"#302b25"
+      },d.name,group);
+
+      add("line",{
+        x1:x(d.male),
+        x2:x(d.female),
+        y1:y,
+        y2:y,
+        stroke:color,
+        "stroke-width":5,
+        "stroke-linecap":"round",
+        opacity:0.35
+      },undefined,group);
+
+      add("circle",{
+        cx:x(d.male),
+        cy:y,
+        r:6,
+        fill:maleColor
+      },undefined,group);
+
+      add("circle",{
+        cx:x(d.female),
+        cy:y,
+        r:6,
+        fill:femaleColor
+      },undefined,group);
+
+      add("text",{
+        x:740,
+        y:y+5,
+        "text-anchor":"end",
+        "font-size":14,
+        "font-weight":"bold",
+        fill:color
+      },(d.gap>0?"+":"")+d.gap,group);
+
+      // Hover interaction
+
+      group.addEventListener("mousemove",event => {
+        showTooltip(event,d);
+      });
+
+      group.addEventListener("mouseleave",() => {
+        tooltip.style.display = "none";
+      });
+
+      // Click interaction
+
+      group.addEventListener("click",() => {
+        showDetails(d);
+      });
+
+      // Keyboard accessibility
+
+      group.addEventListener("keydown",event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showDetails(d);
+        }
+      });
+
+    });
+
+    add("text",{
+      x:415,
+      y:height-12,
+      "text-anchor":"middle",
+      "font-size":13,
+      fill:"#81776b"
+    },"Preference (%)");
+  }
+
+  // Filter events
+
+  buttons.forEach(button => {
+
+    button.addEventListener("click",() => {
+
+      filter = button.dataset.filter;
+
+      buttons.forEach(b => {
+        b.classList.toggle("active",b === button);
+      });
+
+      render();
+    });
+
+  });
+
+  sort.addEventListener("change",render);
+
+  search.addEventListener("input",render);
+
+  // Reset
+
+  document.getElementById("pizza-reset")
+    .addEventListener("click",() => {
+
+      filter = "all";
+      sort.value = "gap";
+      search.value = "";
+
+      buttons.forEach(b => {
+        b.classList.toggle(
+          "active",
+          b.dataset.filter === "all"
+        );
+      });
+
+      selected.textContent =
+        "Click on any topping to explore its statistics.";
+
+      render();
+    });
+
+  render();
+
+})();
+</script>
+
 </section>
