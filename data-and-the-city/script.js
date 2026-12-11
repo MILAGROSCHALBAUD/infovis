@@ -1,4 +1,4 @@
-// Datawrapper: altura responsive.
+// Datawrapper responsive
 window.addEventListener('message', function(event) {
   if (event.origin !== 'https://datawrapper.dwcdn.net') return;
 
@@ -16,46 +16,48 @@ window.addEventListener('message', function(event) {
   });
 });
 
-// RAWGraphs: The Connections.
-const chart = document.getElementById('connections-chart');
+// RAWGraphs interactivo
+(function() {
 
-const connections = [
-  ['Samantha', 'Charlotte', 93],
-  ['Charlotte', 'Samantha', 102],
-  ['Samantha', 'Miranda', 106],
-  ['Charlotte', 'Miranda', 113],
-  ['Carrie', 'Charlotte', 115],
-  ['Miranda', 'Samantha', 115],
-  ['Charlotte', 'Carrie', 126],
-  ['Miranda', 'Charlotte', 130],
-  ['Carrie', 'Samantha', 148],
-  ['Samantha', 'Carrie', 150],
-  ['Miranda', 'Carrie', 203],
-  ['Carrie', 'Miranda', 213]
-];
+  const chart = document.getElementById('connections-chart');
+  if (!chart) return;
 
-const colors = {
-  Carrie: '#D47B9F',
-  Samantha: '#D34C57',
-  Charlotte: '#75A387',
-  Miranda: '#9784C5'
-};
+  chart.style.pointerEvents = 'auto';
 
-const total = 1614;
+  const connections = [
+    ['Samantha', 'Charlotte', 93],
+    ['Charlotte', 'Samantha', 102],
+    ['Samantha', 'Miranda', 106],
+    ['Charlotte', 'Miranda', 113],
+    ['Carrie', 'Charlotte', 115],
+    ['Miranda', 'Samantha', 115],
+    ['Charlotte', 'Carrie', 126],
+    ['Miranda', 'Charlotte', 130],
+    ['Carrie', 'Samantha', 148],
+    ['Samantha', 'Carrie', 150],
+    ['Miranda', 'Carrie', 203],
+    ['Carrie', 'Miranda', 213]
+  ];
 
-if (chart) {
+  const colors = {
+    Carrie: '#D47B9F',
+    Samantha: '#D34C57',
+    Charlotte: '#75A387',
+    Miranda: '#9784C5'
+  };
+
   const tooltip = document.createElement('div');
 
   tooltip.style.cssText = `
     position: fixed;
     display: none;
+    z-index: 999999;
     pointer-events: none;
-    z-index: 9999;
     background: white;
     border: 1px solid #e8c2d2;
     border-radius: 10px;
     padding: 14px 18px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+    box-shadow: 0 5px 20px rgba(0,0,0,.12);
     font-family: Arial, sans-serif;
     font-size: 13px;
     color: #333;
@@ -63,64 +65,66 @@ if (chart) {
 
   document.body.appendChild(tooltip);
 
-  function initConnections() {
-    const svg = chart.contentDocument;
+  let initializedDocument = null;
 
-    if (!svg || !svg.getElementById('chord_diagram')) return;
+  function activate() {
 
-    const ribbons = [...svg.querySelectorAll(
+    const doc = chart.contentDocument;
+    if (!doc) return false;
+
+    const ribbons = [...doc.querySelectorAll(
       '#chord_diagram > g[fill-opacity] > path'
     )];
 
-    if (ribbons.length !== connections.length) return;
+    if (ribbons.length !== 12) return false;
+    if (initializedDocument === doc) return true;
 
-    if (svg.documentElement.hasAttribute('data-interactive')) return;
+    initializedDocument = doc;
 
-    svg.documentElement.setAttribute('data-interactive', 'true');
-
-    function hideTooltip() {
+    function hide() {
       tooltip.style.display = 'none';
 
-      ribbons.forEach(ribbon => {
-        ribbon.style.opacity = '1';
-        ribbon.style.removeProperty('fill-opacity');
+      ribbons.forEach(path => {
+        path.style.opacity = '1';
+        path.style.removeProperty('fill-opacity');
       });
     }
 
-    function moveTooltip(event) {
+    function move(event) {
+
       const rect = chart.getBoundingClientRect();
 
       const x = rect.left + event.clientX + 15;
       const y = rect.top + event.clientY + 15;
 
       tooltip.style.left = Math.max(8, Math.min(
-        x,
-        window.innerWidth - tooltip.offsetWidth - 10
+        x, window.innerWidth - tooltip.offsetWidth - 10
       )) + 'px';
 
       tooltip.style.top = Math.max(8, Math.min(
-        y,
-        window.innerHeight - tooltip.offsetHeight - 10
+        y, window.innerHeight - tooltip.offsetHeight - 10
       )) + 'px';
     }
 
-    ribbons.forEach((ribbon, index) => {
-      const [from, to, count] = connections[index];
+    ribbons.forEach((path, i) => {
 
-      const percentage = (count / total * 100)
+      const [from, to, count] = connections[i];
+
+      const percentage = (count / 1614 * 100)
         .toFixed(2)
         .replace('.', ',');
 
-      ribbon.style.cursor = 'pointer';
-      ribbon.style.transition = 'opacity .2s ease';
+      path.style.cursor = 'pointer';
+      path.style.pointerEvents = 'visiblePainted';
+      path.style.transition = 'opacity 0.2s ease';
 
-      ribbon.addEventListener('mouseenter', event => {
+      path.addEventListener('pointerenter', event => {
 
         ribbons.forEach(other => {
-          other.style.opacity = other === ribbon ? '1' : '0.12';
+          other.style.opacity = other === path ? '1' : '0.12';
         });
 
-        ribbon.style.fillOpacity = '0.9';
+        path.style.fillOpacity = '0.95';
 
         tooltip.innerHTML = `
           <strong>
@@ -130,9 +134,9 @@ if (chart) {
           </strong>
 
           <div style="
+            color:${colors[from]};
             font-size:18px;
             font-weight:bold;
-            color:${colors[from]};
             margin-top:8px;
           ">
             ♡ ${count} transiciones
@@ -144,18 +148,34 @@ if (chart) {
         `;
 
         tooltip.style.display = 'block';
-        moveTooltip(event);
+        move(event);
+
       });
 
-      ribbon.addEventListener('mousemove', moveTooltip);
-      ribbon.addEventListener('mouseleave', hideTooltip);
+      path.addEventListener('pointermove', move);
+      path.addEventListener('pointerleave', hide);
+
     });
 
-    chart.addEventListener('mouseleave', hideTooltip);
+    chart.addEventListener('mouseleave', hide);
+    window.addEventListener('scroll', hide, true);
 
-    window.addEventListener('scroll', hideTooltip, true);
+    return true;
   }
 
-  chart.addEventListener('load', initConnections);
-  initConnections();
-}
+  chart.addEventListener('load', activate);
+
+  // Esperar hasta que el SVG esté completamente cargado
+  let attempts = 0;
+
+  const timer = setInterval(() => {
+    attempts++;
+
+    if (activate() || attempts >= 100) {
+      clearInterval(timer);
+    }
+  }, 100);
+
+  activate();
+
+})();
