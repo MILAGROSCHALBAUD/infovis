@@ -1,47 +1,1228 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Digital Defense Gap | Ciberseguridad global</title>
-<link rel="stylesheet" href="style.css">
-<script src="d3.min.js" defer></script><script src="topojson-client.min.js" defer></script><script src="charts.js" defer></script>
+
+<script src="d3.min.js" defer></script>
+<script src="topojson-client.min.js" defer></script>
+<script src="charts.js" defer></script>
+
+<style>
+
+:root {
+  color-scheme: dark;
+  --bg: #090f1e;
+  --panel: #101d36;
+  --ink: #e9edf5;
+  --muted: #a9b6ca;
+  --teal: #49d5c3;
+  --edge: #25334b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+a {
+  color: #7cdbd2;
+  text-underline-offset: 4px;
+}
+
+a:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid #76dcd4;
+  outline-offset: 3px;
+}
+
+/* Encabezado */
+
+.masthead, footer {
+  max-width: 1140px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 40px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.masthead {
+  border-top: 3px solid var(--teal);
+  border-bottom: 1px solid var(--edge);
+}
+
+/* Estructura de la página */
+
+main {
+  max-width: 1140px;
+  margin: auto;
+  padding: 0 40px;
+}
+
+/* Portada */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 82px 0 38px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 -34px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 85% 25%,
+    #17665b42,
+    transparent 65%
+  );
+}
+
+.eyebrow, .kicker {
+  font-size: 11px;
+  letter-spacing: .19em;
+  font-weight: 750;
+  color: var(--teal);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #315247;
+  border-radius: 100px;
+  padding: 8px 12px;
+  background: #112e2c66;
+}
+
+.pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--teal);
+  border-radius: 50%;
+  box-shadow: 0 0 12px #49d5c388;
+}
+
+h1 {
+  font-size: clamp(46px, 9vw, 104px);
+  font-weight: 720;
+  letter-spacing: -.075em;
+  line-height: .98;
+  margin: 26px 0 25px;
+}
+
+h1 em {
+  color: var(--teal);
+  font-style: normal;
+}
+
+.dek {
+  font-size: clamp(21px, 3vw, 30px);
+  font-weight: 400;
+  line-height: 1.38;
+  max-width: 780px;
+  color: #cdd6e4;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Indicadores principales */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 34px 0 0;
+  border: 1px solid #29384d;
+  border-radius: 12px;
+  background: #101b2c;
+  overflow: hidden;
+}
+
+.stats div {
+  padding: 22px 24px;
+  border-right: 1px solid #29384d;
+}
+
+.stats div:last-child {
+  border: 0;
+}
+
+.stats strong, .callout-numbers strong {
+  display: block;
+  font-size: clamp(29px, 6vw, 54px);
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  font-weight: 650;
+  color: #f3f6fa;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats div:last-child strong {
+  color: var(--teal);
+}
+
+.stats span, .callout-numbers span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+/* Navegación */
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding: 13px 0 18px;
+  border-bottom: 1px solid var(--edge);
+}
+
+nav a {
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  color: #9cb2c6;
+}
+
+nav a:hover {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* Capítulos */
+
+.chapter {
+  padding: 58px 0 35px;
+  border-top: 1px solid var(--edge);
+  scroll-margin-top: 20px;
+}
+
+.intro {
+  padding: 26px 0 42px;
+}
+
+.prose {
+  max-width: 790px;
+  color: #d3dce8;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.prose p {
+  margin: 12px 0 19px;
+}
+
+.prose strong {
+  color: #f0f5fb;
+}
+
+h2 {
+  font-size: clamp(32px, 5.3vw, 54px);
+  font-weight: 670;
+  letter-spacing: -.048em;
+  line-height: 1.12;
+  margin: 12px 0 22px;
+  color: #eff3f8;
+}
+
+/* Clasificación de niveles ITU */
+
+#niveles {
+  max-width: 100%;
+}
+
+#niveles > p {
+  max-width: 790px;
+}
+
+.tier-guide {
+  margin: 25px 0 0;
+  border: 1px solid #2a3b53;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101a2b;
+  max-width: 880px;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0,1fr) 100px;
+  align-items: center;
+  gap: 17px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #29394f;
+}
+
+.tier-row:last-child {
+  border: 0;
+}
+
+.tier-tag {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  color: #102139;
+  border-radius: 5px;
+  font: 750 14px system-ui;
+}
+
+.tier-row strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.tier-row small {
+  display: block;
+  font: 13px/1.45 system-ui;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.tier-count {
+  text-align: right;
+  font: 700 24px system-ui;
+  color: #f1f4f8;
+}
+
+.tier-count small {
+  font-weight: 400;
+}
+
+/* Visualizaciones */
+
+.viz {
+  margin: 25px 0 12px;
+  background: #101d36;
+  border: 1px solid #2c3b55;
+  border-radius: 14px;
+  padding: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px #0003;
+}
+
+.viz h3 {
+  font-size: 22px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.viz .sub {
+  margin: 5px 0 15px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.legend span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.controls label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  flex: 1;
+  min-width: 130px;
+}
+
+select, button {
+  max-width: 100%;
+  background: #0b132b;
+  color: var(--ink);
+  border: 1px solid #52617a;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Globo interactivo */
+
+.globe-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(0,1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.globe-layout svg {
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.panel {
+  background: #0b132b;
+  border: 1px solid var(--edge);
+  padding: 16px;
+  border-radius: 9px;
+  min-width: 0;
+}
+
+.panel h4 {
+  font-size: 20px;
+  margin: 0 0 10px;
+}
+
+.panel p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.metric {
+  font-size: 40px;
+  font-weight: 750;
+  line-height: 1.05;
+}
+
+.panel .bar {
+  height: 6px;
+  background: #283955;
+  border-radius: 5px;
+  margin: 4px 0 10px;
+}
+
+.panel .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+
+.panel .bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+}
+
+/* Scatter plot 3D */
+
+.frame {
+  padding: 0;
+}
+
+.frame iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 750px;
+  background: #0b132b;
+}
+
+.figure-note {
+  color: #99a9bd;
+  line-height: 1.55;
+  max-width: 850px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* Caso Argentina */
+
+.callout {
+  background: linear-gradient(120deg, #13302f, #101d36);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 12px 12px 0;
+  padding: 25px 30px;
+  margin: 30px 0;
+}
+
+.callout-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 35px;
+  margin: 17px 0;
+}
+
+.callout-numbers strong {
+  color: #65d7c8;
+}
+
+.callout p {
+  color: #bdcbdc;
+  max-width: 800px;
+}
+
+/* Explicación de los cinco pilares */
+
+.pillar-guide {
+  margin: 20px 0 30px;
+  max-width: 850px;
+  border: 1px solid #29394f;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101a2b;
+}
+
+.pillar-guide div {
+  display: grid;
+  grid-template-columns: minmax(140px,1fr) 2fr;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #29394f;
+  font: 15px/1.55 system-ui;
+}
+
+.pillar-guide div:last-child {
+  border: 0;
+}
+
+.pillar-guide dt {
+  font-weight: 700;
+  color: #65d7c8;
+}
+
+.pillar-guide dd {
+  margin: 0;
+  color: #cad6e4;
+}
+
+/* Fuentes y metodología */
+
+#metodologia {
+  max-width: 100%;
+}
+
+#metodologia > p,
+#metodologia details,
+#metodologia .sources {
+  max-width: 790px;
+}
+
+details {
+  background: #101a2b;
+  border: 1px solid #2a3b53;
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #e8edf5;
+}
+
+.sources {
+  padding-left: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.sources li {
+  margin: 8px 0;
+}
+
+/* Pie de página */
+
+footer {
+  margin-top: 45px;
+  border-top: 1px solid var(--edge);
+  letter-spacing: .06em;
+}
+
+footer span {
+  font-weight: 400;
+}
+
+.loading {
+  color: var(--muted);
+}
+
+/* Adaptación a dispositivos móviles */
+
+@media (max-width: 680px) {
+
+  main {
+    padding: 0 18px;
+  }
+
+  .masthead, footer {
+    padding: 16px 18px;
+    font-size: 10px;
+  }
+
+  .hero {
+    padding-top: 49px;
+  }
+
+  .hero::before {
+    inset-inline: -18px;
+  }
+
+  .stats div {
+    padding: 16px 10px;
+  }
+
+  .stats span {
+    font-size: 11px;
+  }
+
+  .stats strong {
+    font-size: clamp(23px,7vw,38px);
+  }
+
+  .tier-row {
+    grid-template-columns: 40px minmax(0,1fr) 61px;
+    gap: 9px;
+    padding: 14px 10px;
+  }
+
+  .tier-tag {
+    width: 37px;
+    height: 32px;
+  }
+
+  .tier-count {
+    font-size: 18px;
+  }
+
+  .tier-row small {
+    font-size: 12px;
+  }
+
+  .pillar-guide div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 13px 15px;
+  }
+
+  .prose {
+    font-size: 16px;
+  }
+
+  .chapter {
+    padding-top: 42px;
+  }
+
+  .globe-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .viz {
+    padding: 12px;
+  }
+
+  .frame {
+    padding: 0;
+  }
+
+  .frame iframe {
+    height: 725px;
+  }
+
+  .callout {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+</style>
 </head>
+
 <body>
-<header class="masthead"><span>DATA JOURNALISM</span><span>ITBA · INFOVIS / 2026</span></header>
+
+<header class="masthead">
+  <span>DATA JOURNALISM</span>
+  <span>ITBA · INFOVIS / 2026</span>
+</header>
+
 <main>
+
+<!-- Portada -->
+
 <section class="hero">
-  <div class="eyebrow"><span class="pulse"></span> INFORME ESPECIAL · CIBERSEGURIDAD</div>
-  <h1>The Digital<br><em>Defense Gap</em></h1>
-  <p class="dek">El mundo está cada vez más conectado. Pero ¿están los países igualmente preparados para defenderse de las amenazas digitales?</p>
-  <p class="meta">Análisis de datos de 2024 · World Bank Data360 · Maestría en Ciencia de Datos, ITBA</p>
-  <div class="stats"><div><strong>194</strong><span>economías</span></div><div><strong>5</strong><span>pilares del GCI</span></div><div><strong>36,1%</strong><span>con GCI inferior a 55</span></div></div>
+
+  <div class="eyebrow">
+    <span class="pulse"></span>
+    INFORME ESPECIAL · CIBERSEGURIDAD
+  </div>
+
+  <h1>
+    The Digital<br>
+    <em>Defense Gap</em>
+  </h1>
+
+  <p class="dek">
+    El mundo está cada vez más conectado. Pero ¿están los
+    países igualmente preparados para defenderse de las
+    amenazas digitales?
+  </p>
+
+  <p class="meta">
+    Análisis de datos de 2024 · World Bank Data360 ·
+    Maestría en Ciencia de Datos, ITBA
+  </p>
+
+  <div class="stats">
+
+    <div>
+      <strong>194</strong>
+      <span>economías</span>
+    </div>
+
+    <div>
+      <strong>5</strong>
+      <span>pilares del GCI</span>
+    </div>
+
+    <div>
+      <strong>36,1%</strong>
+      <span>con GCI inferior a 55</span>
+    </div>
+
+  </div>
+
 </section>
-<nav aria-label="Índice del artículo"><a href="#geografia">01 · El mundo</a><a href="#brecha">02 · La brecha</a><a href="#pilares">03 · Los pilares</a><a href="#metodologia">Fuentes</a></nav>
-<section class="intro prose"><p>Usar Internet no implica contar con instituciones, capacidades técnicas o estrategias de ciberseguridad igualmente desarrolladas. El <strong>Global Cybersecurity Index (GCI)</strong> de la Unión Internacional de Telecomunicaciones (ITU) mide el compromiso nacional con la ciberseguridad en una escala de 0 a 100. Al combinarlo con indicadores de conectividad y desarrollo económico, aparecen contrastes que el puntaje global por sí solo no revela.</p></section>
+
+<!-- Índice de navegación -->
+
+<nav aria-label="Índice del artículo">
+
+  <a href="#niveles">Cómo leer el GCI</a>
+  <a href="#geografia">01 · El mundo</a>
+  <a href="#brecha">02 · La brecha</a>
+  <a href="#pilares">03 · Los pilares</a>
+  <a href="#metodologia">Fuentes</a>
+
+</nav>
+
+<!-- Introducción -->
+
+<section class="intro prose">
+
+  <p>
+    Usar Internet no implica contar con instituciones,
+    capacidades técnicas o estrategias de ciberseguridad
+    igualmente desarrolladas.
+  </p>
+
+  <p>
+    El <strong>Global Cybersecurity Index (GCI)</strong>
+    de la Unión Internacional de Telecomunicaciones (ITU)
+    mide el compromiso nacional con la ciberseguridad en
+    una escala de 0 a 100. Al combinarlo con indicadores
+    de conectividad y desarrollo económico, aparecen
+    contrastes que el puntaje global por sí solo no revela.
+  </p>
+
+</section>
+
+<!-- Clasificación de niveles -->
+
+<section id="niveles" class="chapter prose">
+
+  <div class="kicker">GUÍA DE LECTURA</div>
+
+  <h2>¿Qué significan T1, T2, T3, T4 y T5?</h2>
+
+  <p>
+    La Unión Internacional de Telecomunicaciones (ITU)
+    clasifica a las economías en cinco niveles de compromiso
+    con la ciberseguridad. El GCI va de 0 a 100 y reúne cinco
+    pilares de hasta 20 puntos cada uno.
+  </p>
+
+  <p>
+    T1 representa el nivel más alto de compromiso y T5
+    el más inicial. Los niveles no indican cuántos ataques
+    sufre una economía.
+  </p>
+
+  <div class="tier-guide">
+
+    <div class="tier-row">
+
+      <span class="tier-tag" style="background:#22B8A7">
+        T1
+      </span>
+
+      <div>
+        <strong>De referencia</strong>
+        <small>
+          95–100 puntos · Medidas ampliamente desarrolladas.
+        </small>
+      </div>
+
+      <div class="tier-count">
+        46<small>economías</small>
+      </div>
+
+    </div>
+
+    <div class="tier-row">
+
+      <span class="tier-tag" style="background:#5BA9D5">
+        T2
+      </span>
+
+      <div>
+        <strong>En avance</strong>
+        <small>
+          85 a menos de 95 · Compromiso sólido con varias dimensiones.
+        </small>
+      </div>
+
+      <div class="tier-count">
+        29<small>economías</small>
+      </div>
+
+    </div>
+
+    <div class="tier-row">
+
+      <span class="tier-tag" style="background:#A2AABB">
+        T3
+      </span>
+
+      <div>
+        <strong>En consolidación</strong>
+        <small>
+          55 a menos de 85 · Medidas establecidas, con margen de mejora.
+        </small>
+      </div>
+
+      <div class="tier-count">
+        49<small>economías</small>
+      </div>
+
+    </div>
+
+    <div class="tier-row">
+
+      <span class="tier-tag" style="background:#E9AA49">
+        T4
+      </span>
+
+      <div>
+        <strong>En evolución</strong>
+        <small>
+          20 a menos de 55 · Compromisos básicos en desarrollo.
+        </small>
+      </div>
+
+      <div class="tier-count">
+        56<small>economías</small>
+      </div>
+
+    </div>
+
+    <div class="tier-row">
+
+      <span class="tier-tag" style="background:#E46D76">
+        T5
+      </span>
+
+      <div>
+        <strong>En construcción</strong>
+        <small>
+          0 a menos de 20 · Medidas en una etapa inicial.
+        </small>
+      </div>
+
+      <div class="tier-count">
+        14<small>economías</small>
+      </div>
+
+    </div>
+
+  </div>
+
+  <p class="figure-note">
+    Clasificación ITU, Global Cybersecurity Index 2024.
+    Los colores se mantienen en todas las visualizaciones
+    por nivel.
+  </p>
+
+</section>
+
+<!-- Visualización 1 -->
+
 <section id="geografia" class="chapter">
-<div class="kicker">01 / GEOGRAFÍA</div><h2>Un mundo digitalmente desigual</h2>
-<div class="prose"><p>En 2024, Europa alcanza un GCI promedio de <strong>84,78</strong>, mientras que Oceanía registra 44,62. La ITU agrupa las economías en cinco niveles de compromiso: 46 se encuentran en el nivel de referencia y 70 en los dos niveles más bajos.</p><p>Explorá el globo para descubrir cómo se distribuyen las capacidades en el mundo. Elegí un país o rotá el planeta.</p></div>
-<div class="viz" id="globe"><p class="loading">Cargando cartografía…</p></div>
-<p class="figure-note">Visualización desarrollada en Observable con D3.js y adaptada para publicación web. La cartografía puede no representar todas las economías con idéntico nivel de detalle.</p>
+
+  <div class="kicker">01 / GEOGRAFÍA</div>
+
+  <h2>Un mundo digitalmente desigual</h2>
+
+  <div class="prose">
+
+    <p>
+      En 2024, Europa alcanza un GCI promedio de
+      <strong>84,78</strong>, mientras que Oceanía registra
+      44,62.
+    </p>
+
+    <p>
+      La ITU agrupa las economías en cinco niveles de
+      compromiso: 46 se encuentran en el nivel de referencia
+      y 70 en los dos niveles más bajos.
+    </p>
+
+    <p>
+      Explorá el globo para descubrir cómo se distribuyen
+      las capacidades en el mundo. Elegí un país o rotá
+      el planeta.
+    </p>
+
+  </div>
+
+  <div class="viz" id="globe">
+    <p class="loading">Cargando cartografía…</p>
+    <noscript>
+      La visualización interactiva está disponible en la
+      versión publicada.
+    </noscript>
+  </div>
+
+  <p class="figure-note">
+    Visualización desarrollada en Observable con D3.js y
+    adaptada para publicación web. La cartografía puede no
+    representar todas las economías con idéntico nivel
+    de detalle.
+  </p>
+
 </section>
+
+<!-- Visualización 2 -->
+
 <section id="brecha" class="chapter">
-<div class="kicker">02 / CONECTIVIDAD Y DESARROLLO</div><h2>Estar conectado no es lo mismo que estar preparado</h2>
-<div class="prose"><p>Los datos muestran asociaciones positivas entre el GCI, los ingresos y la conectividad, pero no una relación perfecta. El coeficiente de correlación de Pearson entre GCI y el porcentaje de usuarios de Internet es 0,433; con el logaritmo del PBI per cápita PPA es 0,535.</p><p>El gráfico permite observar tres dimensiones simultáneamente y descubrir economías que se apartan del patrón general.</p></div>
-<div class="viz frame"><iframe title="Scatter plot tridimensional de conectividad, ingresos y GCI" src="digital_defense_gap_3d.html" loading="lazy"></iframe></div>
-<p class="figure-note">Python / Plotly · 174 de 194 economías con datos completos en los tres ejes · PBI por habitante en dólares internacionales corrientes, eje logarítmico. Rotá, acercá y seleccioná categorías desde la leyenda.</p>
-<aside class="callout"><div class="kicker">CASO / ARGENTINA</div><div class="callout-numbers"><div><strong>89,7%</strong><span>usuarios de Internet</span></div><div><strong>51,5</strong><span>GCI sobre 100</span></div></div><p>La distancia numérica entre ambos indicadores es de 38,14 puntos de escala. Es un contraste exploratorio, no una probabilidad de sufrir ciberataques.</p></aside>
+
+  <div class="kicker">
+    02 / CONECTIVIDAD Y DESARROLLO
+  </div>
+
+  <h2>
+    Estar conectado no es lo mismo que estar preparado
+  </h2>
+
+  <div class="prose">
+
+    <p>
+      Los datos muestran asociaciones positivas entre
+      el GCI, los ingresos y la conectividad, pero no una
+      relación perfecta.
+    </p>
+
+    <p>
+      El coeficiente de correlación de Pearson entre GCI
+      y el porcentaje de usuarios de Internet es
+      <strong>0,433</strong>; con el logaritmo del PBI
+      per cápita PPA es <strong>0,535</strong>.
+    </p>
+
+    <p>
+      El gráfico permite observar tres dimensiones
+      simultáneamente y descubrir economías que se apartan
+      del patrón general.
+    </p>
+
+  </div>
+
+  <div class="viz frame">
+
+    <iframe
+      title="Scatter plot tridimensional de conectividad, ingresos y GCI"
+      src="digital_defense_gap_3d.html"
+      loading="lazy">
+    </iframe>
+
+  </div>
+
+  <p class="figure-note">
+    Python / Plotly · 174 de 194 economías con datos completos
+    en los tres ejes · PBI por habitante en dólares
+    internacionales corrientes, eje logarítmico.
+    Rotá, acercá y seleccioná categorías desde la leyenda.
+  </p>
+
+  <!-- Caso Argentina -->
+
+  <aside class="callout">
+
+    <div class="kicker">CASO / ARGENTINA</div>
+
+    <div class="callout-numbers">
+
+      <div>
+        <strong>89,7%</strong>
+        <span>usuarios de Internet</span>
+      </div>
+
+      <div>
+        <strong>51,5</strong>
+        <span>GCI sobre 100</span>
+      </div>
+
+    </div>
+
+    <p>
+      La distancia numérica entre ambos indicadores es de
+      38,14 puntos de escala. Es un contraste exploratorio,
+      no una probabilidad de sufrir ciberataques.
+    </p>
+
+  </aside>
+
 </section>
+
+<!-- Visualización 3 -->
+
 <section id="pilares" class="chapter">
-<div class="kicker">03 / CAPACIDADES</div><h2>Anatomía de la defensa digital</h2>
-<div class="prose"><p>Dos economías con un GCI parecido pueden tener perfiles muy diferentes. Los cinco pilares —legal, técnico, organizacional, desarrollo de capacidades y cooperación— permiten estudiar qué dimensiones necesitan más atención.</p><p>Argentina, por ejemplo, obtiene 16,96 puntos de 20 en el pilar legal y solo 1,89 en desarrollo de capacidades. Seleccioná distintos países y compará sus perfiles.</p></div>
-<div class="viz" id="pillars"><p class="loading">Cargando los cinco pilares…</p></div>
-<p class="figure-note">Observable / D3.js · Cada línea corresponde a una economía · Escala común de 0 a 20 puntos en cada eje.</p>
+
+  <div class="kicker">03 / CAPACIDADES</div>
+
+  <h2>Anatomía de la defensa digital</h2>
+
+  <div class="prose">
+
+    <p>
+      Dos economías con un GCI parecido pueden tener perfiles
+      muy diferentes. Los cinco pilares permiten estudiar
+      qué dimensiones necesitan más atención.
+    </p>
+
+    <p>
+      Argentina, por ejemplo, obtiene
+      <strong>16,96 puntos de 20</strong> en el pilar legal
+      y solo <strong>1,89</strong> en desarrollo de capacidades.
+      Seleccioná distintos países y compará sus perfiles.
+    </p>
+
+  </div>
+
+  <!-- Definición de los pilares -->
+
+  <dl class="pillar-guide">
+
+    <div>
+      <dt>Legal</dt>
+      <dd>
+        Leyes y marcos regulatorios para abordar el
+        ciberdelito y la ciberseguridad.
+      </dd>
+    </div>
+
+    <div>
+      <dt>Técnico</dt>
+      <dd>
+        Equipos de respuesta a incidentes, estándares
+        técnicos y mecanismos de protección digital.
+      </dd>
+    </div>
+
+    <div>
+      <dt>Organizacional</dt>
+      <dd>
+        Estrategias nacionales, organismos responsables
+        y coordinación de políticas.
+      </dd>
+    </div>
+
+    <div>
+      <dt>Desarrollo de capacidades</dt>
+      <dd>
+        Educación, formación de profesionales,
+        concientización, investigación y desarrollo.
+      </dd>
+    </div>
+
+    <div>
+      <dt>Cooperación</dt>
+      <dd>
+        Acuerdos entre países, intercambio de información
+        y alianzas públicas y privadas.
+      </dd>
+    </div>
+
+  </dl>
+
+  <div class="viz" id="pillars">
+    <p class="loading">Cargando los cinco pilares…</p>
+    <noscript>
+      La visualización interactiva está disponible
+      en la versión publicada.
+    </noscript>
+  </div>
+
+  <p class="figure-note">
+    Observable / D3.js · Cada línea corresponde a una
+    economía · Escala común de 0 a 20 puntos en cada eje.
+  </p>
+
 </section>
+
+<!-- Conclusiones y metodología -->
+
 <section class="chapter prose" id="metodologia">
-<div class="kicker">METODOLOGÍA</div><h2>Lo que nos dicen los datos</h2>
-<p>La preparación en ciberseguridad no depende de una única dimensión. Mientras la conectividad y el desarrollo económico se asocian con el GCI, las diferencias entre pilares permiten reconocer desafíos específicos. El índice mide compromiso nacional, no el número de incidentes ni las pérdidas ocasionadas por ataques.</p>
-<details><summary>Construcción de la base y limitaciones</summary><p>Se extrajeron mediante la API Data360 los indicadores de ITU_GCI y WB_WDI. Se integraron por código ISO3 y año, conservando 194 economías. Los indicadores complementarios faltantes no se imputaron. Se contrastaron cuatro resultados de la API REST mediante el protocolo MCP, con coincidencia de los puntajes. Los promedios regionales se calculan sin ponderar por población. El análisis se limita a 2024 por los cambios metodológicos del índice. Las correlaciones no implican causalidad. Los niveles T1–T5 siguen la clasificación del GCI 2024.</p></details>
-<ul class="sources"><li><a href="https://data360.worldbank.org/en/api">World Bank Data360 API</a> · ITU GCI y WDI</li><li><a href="https://www.itu.int/epublications/publication/global-cybersecurity-index-2024/">ITU · Global Cybersecurity Index 2024</a></li><li><a href="https://worldbank.github.io/data360-mcp/">Data360 MCP</a> · validación complementaria</li><li><a href="https://github.com/datasets/country-codes">Country Codes</a> · nombres, regiones e ISO</li><li><a href="https://github.com/topojson/world-atlas">World Atlas / Natural Earth</a> · cartografía</li><li><a href="digital_defense_gap_2024.csv" download>Descargar dataset maestro (CSV)</a></li></ul>
+
+  <div class="kicker">CONCLUSIONES</div>
+
+  <h2>La conectividad no basta</h2>
+
+  <p>
+    El acceso a Internet por sí solo no garantiza un alto
+    compromiso con la ciberseguridad.
+  </p>
+
+  <p>
+    Mientras la conectividad y el desarrollo económico
+    se asocian con el GCI, las diferencias entre pilares
+    permiten reconocer desafíos específicos.
+  </p>
+
+  <p>
+    El índice mide compromiso nacional, no el número
+    de incidentes ni las pérdidas ocasionadas por ataques.
+  </p>
+
+  <details>
+
+    <summary>
+      Construcción de la base y limitaciones
+    </summary>
+
+    <p>
+      Se extrajeron mediante la API Data360 los indicadores
+      de ITU_GCI y WB_WDI. Se integraron por código ISO3
+      y año, conservando 194 economías.
+    </p>
+
+    <p>
+      Los indicadores complementarios faltantes no se
+      imputaron. Se contrastaron cuatro resultados de la
+      API REST mediante el protocolo MCP, con coincidencia
+      de los puntajes.
+    </p>
+
+    <p>
+      Los promedios regionales se calculan sin ponderar
+      por población. El análisis se limita a 2024 por los
+      cambios metodológicos del índice. Las correlaciones
+      no implican causalidad.
+    </p>
+
+    <p>
+      Los niveles T1–T5 siguen la clasificación del GCI 2024.
+    </p>
+
+  </details>
+
+  <h3>Fuentes de información</h3>
+
+  <ul class="sources">
+
+    <li>
+      <a href="https://data360.worldbank.org/en/api">
+        World Bank Data360 API
+      </a>
+      · ITU GCI y WDI
+    </li>
+
+    <li>
+      <a href="https://www.itu.int/epublications/publication/global-cybersecurity-index-2024/">
+        ITU · Global Cybersecurity Index 2024
+      </a>
+    </li>
+
+    <li>
+      <a href="https://worldbank.github.io/data360-mcp/">
+        Data360 MCP
+      </a>
+      · Validación complementaria
+    </li>
+
+    <li>
+      <a href="https://github.com/datasets/country-codes">
+        Country Codes
+      </a>
+      · Nombres, regiones e ISO
+    </li>
+
+    <li>
+      <a href="https://github.com/topojson/world-atlas">
+        World Atlas / Natural Earth
+      </a>
+      · Cartografía
+    </li>
+
+    <li>
+      <a href="https://observablehq.com/@milagrositba/the-digital-defense-gap">
+        Notebook Observable
+      </a>
+      · Código y visualizaciones
+    </li>
+
+    <li>
+      <a href="digital_defense_gap_2024.csv" download>
+        Descargar dataset maestro (CSV)
+      </a>
+    </li>
+
+  </ul>
+
 </section>
-</main><footer>THE DIGITAL DEFENSE GAP <span>Trabajo práctico final · ITBA · 2026</span></footer>
-</body></html>
+
+</main>
+
+<footer>
+  THE DIGITAL DEFENSE GAP
+  <span>Trabajo práctico final · ITBA · 2026</span>
+</footer>
+
+</body>
+</html>
