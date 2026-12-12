@@ -1,8 +1,35 @@
 # The Digital Defense Gap
 
+Trabajo Práctico Final — Visualización de Información
+Maestría en Ciencia de Datos | ITBA | 2026
 
-Los dos gráficos D3 son adaptaciones de las celdas desarrolladas en Observable. Ambos leen el mismo CSV maestro entregado por el usuario. El HTML de Plotly es el resultado exportado desde Python a partir del mismo conjunto de datos. El archivo world.json contiene solamente geometrías, no indicadores.
+## Objetivo
 
-Notebook Observable: https://observablehq.com/d/68899030885a0878
+Analizar la preparación de 194 economías frente a las
+amenazas digitales y su relación con la conectividad
+y el desarrollo económico.
 
-Fuentes y licencias: Data360 (ITU GCI y WDI); Country Codes (referencia geográfica); Natural Earth y World Atlas (cartografía de dominio público de Natural Earth); D3 y topojson-client (ISC).
+## Visualizaciones
+
+- The Cybersecurity Globe.
+- The Digital Defense Gap 3D.
+- Anatomy of Cyber Defense.
+
+## Herramientas
+
+- Python y Google Colab.
+- Observable y D3.js.
+- Plotly.
+- World Bank Data360 API y MCP.
+- HTML, CSS y JavaScript.
+
+## Fuentes de datos
+
+- World Bank Data360.
+- Global Cybersecurity Index 2024 (ITU).
+- World Development Indicators.
+- Natural Earth y World Atlas.
+
+## Notebook de Observable
+
+https://observablehq.com/@milagrositba/the-digital-defense-gap
