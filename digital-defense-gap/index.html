@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Digital Defense Gap | Ciberseguridad global</title>
+<link rel="stylesheet" href="style.css">
+<script src="d3.min.js" defer></script><script src="topojson-client.min.js" defer></script><script src="charts.js" defer></script>
+</head>
+<body>
+<header class="masthead"><span>DATA JOURNALISM</span><span>ITBA · INFOVIS / 2026</span></header>
+<main>
+<section class="hero">
+  <div class="eyebrow"><span class="pulse"></span> INFORME ESPECIAL · CIBERSEGURIDAD</div>
+  <h1>The Digital<br><em>Defense Gap</em></h1>
+  <p class="dek">El mundo está cada vez más conectado. Pero ¿están los países igualmente preparados para defenderse de las amenazas digitales?</p>
+  <p class="meta">Análisis de datos de 2024 · World Bank Data360 · Maestría en Ciencia de Datos, ITBA</p>
+  <div class="stats"><div><strong>194</strong><span>economías</span></div><div><strong>5</strong><span>pilares del GCI</span></div><div><strong>36,1%</strong><span>con GCI inferior a 55</span></div></div>
+</section>
+<nav aria-label="Índice del artículo"><a href="#geografia">01 · El mundo</a><a href="#brecha">02 · La brecha</a><a href="#pilares">03 · Los pilares</a><a href="#metodologia">Fuentes</a></nav>
+<section class="intro prose"><p>Usar Internet no implica contar con instituciones, capacidades técnicas o estrategias de ciberseguridad igualmente desarrolladas. El <strong>Global Cybersecurity Index (GCI)</strong> de la Unión Internacional de Telecomunicaciones (ITU) mide el compromiso nacional con la ciberseguridad en una escala de 0 a 100. Al combinarlo con indicadores de conectividad y desarrollo económico, aparecen contrastes que el puntaje global por sí solo no revela.</p></section>
+<section id="geografia" class="chapter">
+<div class="kicker">01 / GEOGRAFÍA</div><h2>Un mundo digitalmente desigual</h2>
+<div class="prose"><p>En 2024, Europa alcanza un GCI promedio de <strong>84,78</strong>, mientras que Oceanía registra 44,62. La ITU agrupa las economías en cinco niveles de compromiso: 46 se encuentran en el nivel de referencia y 70 en los dos niveles más bajos.</p><p>Explorá el globo para descubrir cómo se distribuyen las capacidades en el mundo. Elegí un país o rotá el planeta.</p></div>
+<div class="viz" id="globe"><p class="loading">Cargando cartografía…</p></div>
+<p class="figure-note">Visualización desarrollada en Observable con D3.js y adaptada para publicación web. La cartografía puede no representar todas las economías con idéntico nivel de detalle.</p>
+</section>
+<section id="brecha" class="chapter">
+<div class="kicker">02 / CONECTIVIDAD Y DESARROLLO</div><h2>Estar conectado no es lo mismo que estar preparado</h2>
+<div class="prose"><p>Los datos muestran asociaciones positivas entre el GCI, los ingresos y la conectividad, pero no una relación perfecta. El coeficiente de correlación de Pearson entre GCI y el porcentaje de usuarios de Internet es 0,433; con el logaritmo del PBI per cápita PPA es 0,535.</p><p>El gráfico permite observar tres dimensiones simultáneamente y descubrir economías que se apartan del patrón general.</p></div>
+<div class="viz frame"><iframe title="Scatter plot tridimensional de conectividad, ingresos y GCI" src="digital_defense_gap_3d.html" loading="lazy"></iframe></div>
+<p class="figure-note">Python / Plotly · 174 de 194 economías con datos completos en los tres ejes · PBI por habitante en dólares internacionales corrientes, eje logarítmico. Rotá, acercá y seleccioná categorías desde la leyenda.</p>
+<aside class="callout"><div class="kicker">CASO / ARGENTINA</div><div class="callout-numbers"><div><strong>89,7%</strong><span>usuarios de Internet</span></div><div><strong>51,5</strong><span>GCI sobre 100</span></div></div><p>La distancia numérica entre ambos indicadores es de 38,14 puntos de escala. Es un contraste exploratorio, no una probabilidad de sufrir ciberataques.</p></aside>
+</section>
+<section id="pilares" class="chapter">
+<div class="kicker">03 / CAPACIDADES</div><h2>Anatomía de la defensa digital</h2>
+<div class="prose"><p>Dos economías con un GCI parecido pueden tener perfiles muy diferentes. Los cinco pilares —legal, técnico, organizacional, desarrollo de capacidades y cooperación— permiten estudiar qué dimensiones necesitan más atención.</p><p>Argentina, por ejemplo, obtiene 16,96 puntos de 20 en el pilar legal y solo 1,89 en desarrollo de capacidades. Seleccioná distintos países y compará sus perfiles.</p></div>
+<div class="viz" id="pillars"><p class="loading">Cargando los cinco pilares…</p></div>
+<p class="figure-note">Observable / D3.js · Cada línea corresponde a una economía · Escala común de 0 a 20 puntos en cada eje.</p>
+</section>
+<section class="chapter prose" id="metodologia">
+<div class="kicker">METODOLOGÍA</div><h2>Lo que nos dicen los datos</h2>
+<p>La preparación en ciberseguridad no depende de una única dimensión. Mientras la conectividad y el desarrollo económico se asocian con el GCI, las diferencias entre pilares permiten reconocer desafíos específicos. El índice mide compromiso nacional, no el número de incidentes ni las pérdidas ocasionadas por ataques.</p>
+<details><summary>Construcción de la base y limitaciones</summary><p>Se extrajeron mediante la API Data360 los indicadores de ITU_GCI y WB_WDI. Se integraron por código ISO3 y año, conservando 194 economías. Los indicadores complementarios faltantes no se imputaron. Se contrastaron cuatro resultados de la API REST mediante el protocolo MCP, con coincidencia de los puntajes. Los promedios regionales se calculan sin ponderar por población. El análisis se limita a 2024 por los cambios metodológicos del índice. Las correlaciones no implican causalidad. Los niveles T1–T5 siguen la clasificación del GCI 2024.</p></details>
+<ul class="sources"><li><a href="https://data360.worldbank.org/en/api">World Bank Data360 API</a> · ITU GCI y WDI</li><li><a href="https://www.itu.int/epublications/publication/global-cybersecurity-index-2024/">ITU · Global Cybersecurity Index 2024</a></li><li><a href="https://worldbank.github.io/data360-mcp/">Data360 MCP</a> · validación complementaria</li><li><a href="https://github.com/datasets/country-codes">Country Codes</a> · nombres, regiones e ISO</li><li><a href="https://github.com/topojson/world-atlas">World Atlas / Natural Earth</a> · cartografía</li><li><a href="digital_defense_gap_2024.csv" download>Descargar dataset maestro (CSV)</a></li></ul>
+</section>
+</main><footer>THE DIGITAL DEFENSE GAP <span>Trabajo práctico final · ITBA · 2026</span></footer>
+</body></html>
