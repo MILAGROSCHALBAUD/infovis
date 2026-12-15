@@ -53,26 +53,102 @@ function makeGlobe(root,data,world){
   const path=d3.geoPath(projection);
   const ocean=svg.append("path").datum({type:"Sphere"}).attr("fill","#142744").attr("stroke","#5ba9d5").attr("stroke-width",1);
   const grid=svg.append("path").datum(d3.geoGraticule10()).attr("fill","none").attr("stroke","#49617D").attr("stroke-opacity",.4).attr("stroke-width",.55);
-  let selected="ARG";
-  const land=svg.append("g").selectAll("path").data(features).join("path").attr("fill",f=>colors[lookup.get(Number(f.id))?.tier]||"#566176").style("cursor","pointer");
+  let selected="ARG",selCentroid=null,interacted=false,auto=null,visible=true;
+  // Animaciones: se desactivan si la persona pidió movimiento reducido.
+  const reduce=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const animate=!reduce&&"IntersectionObserver" in window;
+  const tierFill=f=>colors[lookup.get(Number(f.id))?.tier]||"#566176";
+  const land=svg.append("g").selectAll("path").data(features).join("path").attr("fill",animate?"#33425e":tierFill).style("cursor","pointer");
   land.append("title").text(f=>{const d=lookup.get(Number(f.id));return d?d.country+" · "+d.tier+" · GCI "+fmt(d.gci):f.properties?.name+" · Sin datos";});
+  const ring=svg.append("circle").attr("r",0).attr("fill","none").attr("stroke-width",2).attr("stroke-opacity",0).attr("pointer-events","none").style("display","none");
+  function placeRing(){
+    if(!selCentroid||!selected){ring.style("display","none");return;}
+    const rot=projection.rotate(),p=projection(selCentroid);
+    const front=d3.geoDistance(selCentroid,[-rot[0],-rot[1]])<Math.PI/2-.05;
+    ring.style("display",front&&p?null:"none");
+    if(p)ring.attr("cx",p[0]).attr("cy",p[1]);
+  }
   function redraw(){
     ocean.attr("d",path);grid.attr("d",path);land.attr("d",path).attr("stroke",f=>lookup.get(Number(f.id))?.iso3===selected?"#fff":"#0b132b").attr("stroke-width",f=>lookup.get(Number(f.id))?.iso3===selected?1.6:.4);
+    placeRing();
   }
-  function choose(code,recenter){
+  // Pulso de dos ondas alrededor del país seleccionado.
+  function pulse(){
+    const d=byCode.get(selected);
+    if(reduce||!d)return;
+    const grow=t=>t.duration(1200).ease(d3.easeCubicOut).attr("r",34).attr("stroke-opacity",0);
+    ring.interrupt("pulse").attr("stroke",colors[d.tier]).attr("r",4).attr("stroke-opacity",.95);
+    const t1=ring.transition("pulse");grow(t1);
+    const t2=t1.transition().duration(0).attr("r",4).attr("stroke-opacity",.8).transition();grow(t2);
+  }
+  // El número del panel sube desde 0 hasta el valor real.
+  function countUp(sel,v,dec){
+    if(reduce||!Number.isFinite(v))return;
+    const i=d3.interpolateNumber(0,v);
+    sel.text(fmt(0,dec)).transition().duration(900).ease(d3.easeCubicOut).tween("text",()=>t=>sel.text(fmt(i(t),dec)));
+  }
+  // Giro suave hacia un punto, por el camino más corto.
+  function flyTo(target){
+    const r=projection.rotate();
+    const lon=target[0]+360*Math.round((r[0]-target[0])/360);
+    const i=d3.interpolate(r,[lon,target[1],0]);
+    const dist=d3.geoDistance([-r[0],-r[1]],[-target[0],-target[1]])*180/Math.PI;
+    svg.interrupt("fly");
+    return svg.transition("fly").duration(Math.min(2200,700+dist*11)).ease(d3.easeCubicInOut)
+      .tween("rotate",()=>t=>{projection.rotate(i(t));redraw();});
+  }
+  // Los países se pintan por nivel, de T5 a T1.
+  function sweep(){
+    const order={T5:0,T4:1,T3:2,T2:3,T1:4};
+    land.transition("sweep").duration(700)
+      .delay(f=>{const t=lookup.get(Number(f.id))?.tier;return t?order[t]*260+(Number(f.id)%9)*35:0;})
+      .attr("fill",tierFill);
+  }
+  // Giro lento de presentación: se detiene con la primera interacción.
+  function stopAuto(){interacted=true;if(auto){auto.stop();auto=null;}}
+  function startAuto(){
+    if(interacted||reduce)return;
+    let last=0;
+    auto=d3.timer(elapsed=>{
+      if(interacted||elapsed>22000){stopAuto();return;}
+      const dt=elapsed-last;last=elapsed;
+      if(!visible)return;
+      const r=projection.rotate();
+      projection.rotate([r[0]+dt*.005,r[1],0]);
+      redraw();
+    },1500);
+  }
+  function choose(code,recenter,opt={}){
     const d=byCode.get(code);selected=code;select.property("value",code);panelDetails(panel,d);
+    const g=d?geometry.get(Number(d.iso_numeric)):null;
+    selCentroid=g?d3.geoCentroid(g):null;
+    let target=null;
     if(d&&recenter){
-      const g=geometry.get(Number(d.iso_numeric));
-      if(g){const [lon,lat]=d3.geoCentroid(g);projection.rotate([-lon,-lat,0]);}
+      if(g)target=[-selCentroid[0],-selCentroid[1],0];
       else panel.append("p").text("Sin geometría en este mapa; los indicadores sí están disponibles.");
     }
+    if(d&&!opt.silent)countUp(panel.select(".metric"),d.gci,1);
     redraw();
+    if(target){
+      if(reduce||opt.instant){projection.rotate(target);redraw();}
+      else flyTo(target).on("end",()=>{pulse();if(opt.intro)startAuto();});
+    }else if(!opt.silent)pulse();
   }
-  land.on("click",(event,f)=>{const d=lookup.get(Number(f.id));if(d)choose(d.iso3,false);else{selected=null;panelDetails(panel,null);redraw();}});
-  svg.call(d3.drag().clickDistance(4).on("start",()=>svg.style("cursor","grabbing")).on("drag",e=>{const r=projection.rotate();projection.rotate([r[0]+e.dx*.45,Math.max(-90,Math.min(90,r[1]-e.dy*.45)),0]);redraw();}).on("end",()=>svg.style("cursor","grab")));
-  select.on("change",()=>choose(select.property("value"),true));
-  reset.on("click",()=>choose("ARG",true));
-  choose("ARG",true);
+  land.on("click",(event,f)=>{stopAuto();const d=lookup.get(Number(f.id));if(d)choose(d.iso3,false);else{selected=null;selCentroid=null;panelDetails(panel,null);redraw();}});
+  svg.call(d3.drag().clickDistance(4).on("start",()=>{stopAuto();svg.interrupt("fly");svg.style("cursor","grabbing");}).on("drag",e=>{const r=projection.rotate();projection.rotate([r[0]+e.dx*.45,Math.max(-90,Math.min(90,r[1]-e.dy*.45)),0]);redraw();}).on("end",()=>svg.style("cursor","grab")));
+  select.on("change",()=>{stopAuto();choose(select.property("value"),true);});
+  reset.on("click",()=>{stopAuto();choose("ARG",true);});
+  if(animate){
+    // Entrada: el globo empieza de espaldas a Argentina y gira hasta ella al aparecer en pantalla.
+    choose("ARG",false,{silent:true});
+    projection.rotate([-86,18,0]);redraw();
+    new IntersectionObserver(es=>{visible=es[0].isIntersecting;}).observe(svg.node());
+    const io=new IntersectionObserver(es=>{
+      if(!es[0].isIntersecting)return;
+      io.disconnect();sweep();choose("ARG",true,{intro:true});
+    },{threshold:.4});
+    io.observe(svg.node());
+  }else choose("ARG",true);
   root.append("p").attr("class","sub").text("Arrastrá el globo para rotarlo o seleccioná una economía en el menú. Fuente: ITU GCI 2024.");
 }
 function makePillars(root,data){
