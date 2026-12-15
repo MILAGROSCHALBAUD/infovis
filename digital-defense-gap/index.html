@@ -1,10 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
 <title>The Digital Defense Gap | Ciberseguridad global</title>
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090f1e'/%3E%3Cpath d='M16 5 L25.5 8.6 V15.2 C25.5 20.8 21.7 25 16 27.4 C10.3 25 6.5 20.8 6.5 15.2 V8.6 Z' fill='none' stroke='%2349d5c3' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='15.5' r='2.6' fill='%2349d5c3'/%3E%3C/svg%3E">
 
 <script src="d3.min.js" defer></script>
 <script src="topojson-client.min.js" defer></script>
@@ -45,7 +47,8 @@ a {
 
 a:focus-visible,
 select:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.term:focus-visible {
   outline: 2px solid #76dcd4;
   outline-offset: 3px;
 }
@@ -69,8 +72,6 @@ button:focus-visible {
   border-top: 3px solid var(--teal);
   border-bottom: 1px solid var(--edge);
 }
-
-/* Estructura de la página */
 
 main {
   max-width: 1140px;
@@ -99,30 +100,11 @@ main {
   );
 }
 
-.eyebrow, .kicker {
+.kicker {
   font-size: 11px;
   letter-spacing: .19em;
   font-weight: 750;
   color: var(--teal);
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid #315247;
-  border-radius: 100px;
-  padding: 8px 12px;
-  background: #112e2c66;
-}
-
-.pulse {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--teal);
-  border-radius: 50%;
-  box-shadow: 0 0 12px #49d5c388;
 }
 
 h1 {
@@ -136,6 +118,8 @@ h1 {
 h1 em {
   color: var(--teal);
   font-style: normal;
+  display: inline-block;
+  animation: glitch 7s steps(1) infinite 2.5s;
 }
 
 .dek {
@@ -164,6 +148,7 @@ h1 em {
 }
 
 .stats div {
+  position: relative;
   padding: 22px 24px;
   border-right: 1px solid #29384d;
 }
@@ -193,9 +178,33 @@ h1 em {
   margin-top: 7px;
 }
 
+.stats div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(73, 213, 195, .15),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+.stats div:hover::before {
+  opacity: 1;
+}
+
 /* Navegación */
 
 nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(9, 15, 30, .82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   display: flex;
   flex-wrap: wrap;
   gap: 10px 22px;
@@ -204,6 +213,7 @@ nav {
 }
 
 nav a {
+  position: relative;
   font-size: 12px;
   font-weight: 650;
   text-decoration: none;
@@ -215,12 +225,33 @@ nav a:hover {
   text-decoration: underline;
 }
 
+nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s;
+}
+
+nav a.active {
+  color: var(--teal);
+}
+
+nav a.active::after {
+  transform: scaleX(1);
+}
+
 /* Capítulos */
 
 .chapter {
   padding: 58px 0 35px;
   border-top: 1px solid var(--edge);
-  scroll-margin-top: 20px;
+  scroll-margin-top: 70px;
 }
 
 .intro {
@@ -277,10 +308,15 @@ h2 {
   gap: 17px;
   padding: 16px 20px;
   border-bottom: 1px solid #29394f;
+  transition: background .25s;
 }
 
 .tier-row:last-child {
   border: 0;
+}
+
+.tier-row:hover {
+  background: #15233a;
 }
 
 .tier-tag {
@@ -309,15 +345,54 @@ h2 {
   text-align: right;
   font: 700 24px system-ui;
   color: #f1f4f8;
+  font-variant-numeric: tabular-nums;
 }
 
 .tier-count small {
   font-weight: 400;
 }
 
+/* Barra de distribución */
+
+.tier-bar {
+  display: flex;
+  gap: 3px;
+  height: 34px;
+  max-width: 880px;
+  margin: 25px 0 0;
+}
+
+.tier-bar i {
+  flex: var(--n) 1 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font: 750 12px system-ui;
+  font-style: normal;
+  color: #102139;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--i)*.12s),
+    opacity .25s;
+}
+
+.tier-bar.in i {
+  transform: scaleX(1);
+}
+
+.tier-bar i.dim {
+  opacity: .35;
+}
+
+.tier-bar + .tier-guide {
+  margin-top: 12px;
+}
+
 /* Visualizaciones */
 
 .viz {
+  position: relative;
   margin: 25px 0 12px;
   background: #101d36;
   border: 1px solid #2c3b55;
@@ -494,6 +569,87 @@ select, button {
   max-width: 800px;
 }
 
+.gap-gauge {
+  max-width: 640px;
+  margin: 8px 0 22px;
+}
+
+.gap-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gap-row + .gap-row {
+  margin-top: 30px;
+}
+
+.gap-track {
+  position: relative;
+  height: 12px;
+  background: #1b2a42;
+  border-radius: 6px;
+}
+
+.gap-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 6px;
+  transition: width 1.4s cubic-bezier(.2,.7,.2,1);
+}
+
+.gap-fill.a {
+  background: var(--teal);
+  box-shadow: 0 0 14px #49d5c355;
+}
+
+.gap-fill.b {
+  background: #E9AA49;
+  box-shadow: 0 0 14px #e9aa4955;
+  transition-delay: .25s;
+}
+
+.gap-gauge.in .gap-fill {
+  width: calc(var(--v) * 1%);
+}
+
+.gap-delta {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(var(--from) * 1%);
+  width: calc((var(--to) - var(--from)) * 1%);
+  border: 1px dashed #E46D76;
+  border-radius: 0 6px 6px 0;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(228,109,118,.5) 0 4px,
+    transparent 4px 8px
+  );
+  opacity: 0;
+  transition: opacity .6s 1.6s;
+}
+
+.gap-delta b {
+  position: absolute;
+  top: -23px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 700 12px system-ui;
+  color: #f08a92;
+}
+
+.gap-gauge.in .gap-delta {
+  opacity: 1;
+}
+
 /* Explicación de los cinco pilares */
 
 .pillar-guide {
@@ -512,10 +668,15 @@ select, button {
   padding: 16px 20px;
   border-bottom: 1px solid #29394f;
   font: 15px/1.55 system-ui;
+  transition: background .25s;
 }
 
 .pillar-guide div:last-child {
   border: 0;
+}
+
+.pillar-guide div:hover {
+  background: #15233a;
 }
 
 .pillar-guide dt {
@@ -563,6 +724,63 @@ summary {
   margin: 8px 0;
 }
 
+/* Código y reproducibilidad */
+
+.code-links {
+  max-width: 850px;
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.code-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #101a2b;
+  border: 1px solid #2a3b53;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background .25s, border-color .25s;
+}
+
+.code-link:hover {
+  background: #152b3b;
+  border-color: var(--teal);
+}
+
+.code-icon {
+  font-family: monospace;
+  color: var(--teal);
+  font-weight: 750;
+  font-size: 19px;
+  min-width: 36px;
+}
+
+.code-text {
+  flex: 1;
+}
+
+.code-text strong {
+  display: block;
+  color: #e9edf5;
+  font-size: 16px;
+}
+
+.code-text small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.code-arrow {
+  color: var(--teal);
+  font-size: 22px;
+}
+
 /* Pie de página */
 
 footer {
@@ -577,9 +795,377 @@ footer span {
 
 .loading {
   color: var(--muted);
+  animation: blink 1.3s ease-in-out infinite;
+}
+
+/* Capa de animación */
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 50;
+  background: linear-gradient(90deg, var(--teal), #5BA9D5);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.net {
+  position: absolute;
+  left: -34px;
+  top: 0;
+  width: calc(100% + 68px);
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+.js .rise {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards;
+  animation-delay: calc(var(--i,0) * .12s + .1s);
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glitch {
+  0%, 93%, 100% {
+    text-shadow: none;
+    transform: none;
+  }
+  94% {
+    text-shadow: -3px 0 #E46D76, 3px 0 #5BA9D5;
+    transform: translateX(2px);
+  }
+  96% {
+    text-shadow: 3px 0 #E46D76, -3px 0 #5BA9D5;
+    transform: translateX(-2px);
+  }
+  98% {
+    text-shadow: none;
+    transform: none;
+  }
+}
+
+.js .rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity .8s cubic-bezier(.2,.7,.2,1) var(--d,0s),
+    transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0s);
+}
+
+.js .rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+.js .rv.dim.in {
+  opacity: .4;
+}
+
+.viz:not(.frame)::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .75;
+  background:
+    linear-gradient(var(--teal),var(--teal)) top left / 14px 1.5px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) top left / 1.5px 14px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) top right / 14px 1.5px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) top right / 1.5px 14px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) bottom left / 1.5px 14px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) bottom right / 14px 1.5px no-repeat,
+    linear-gradient(var(--teal),var(--teal)) bottom right / 1.5px 14px no-repeat;
+}
+
+.viz::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -90px;
+  height: 90px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent,
+    rgba(73,213,195,.2),
+    transparent
+  );
+}
+
+.viz.in::after {
+  animation: scan 1.8s ease-out .35s 1;
+}
+
+@keyframes scan {
+  from {
+    top: -90px;
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: .4;
+  }
+}
+
+/* Navegación lateral */
+
+.rail {
+  position: fixed;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+
+.rail.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--edge);
+}
+
+.rail a {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid #3a4c68;
+  transition: background .3s, border-color .3s, transform .3s;
+}
+
+.rail a::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.rail a.done {
+  background: #2a7f75;
+  border-color: #2a7f75;
+}
+
+.rail a.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px #49d5c326;
+  transform: scale(1.25);
+}
+
+.rail a::after {
+  content: attr(data-t);
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  transform: translate(-6px,-50%);
+  white-space: nowrap;
+  font: 650 12px system-ui;
+  color: var(--ink);
+  background: #0b132b;
+  border: 1px solid var(--edge);
+  padding: 5px 9px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+
+.rail a:hover::after,
+.rail a:focus-visible::after {
+  opacity: 1;
+  transform: translate(0,-50%);
+}
+
+/* Pistas de uso */
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 -10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hint span {
+  color: var(--teal);
+  font-size: 16px;
+}
+
+.js .rv.hint.done.in {
+  opacity: .4;
+}
+
+/* Protección de scroll del gráfico 3D */
+
+.guard {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0 0 22px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.guard span {
+  padding: 9px 16px;
+  font: 650 13px system-ui;
+  color: var(--ink);
+  background: #0b132bdd;
+  border: 1px solid #3c5a64;
+  border-radius: 100px;
+}
+
+.guard:hover span {
+  border-color: var(--teal);
+  background: #0f2a30ee;
+}
+
+.exit {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: none;
+  padding: 7px 12px;
+  font: 650 12px system-ui;
+  background: #0b132bdd;
+}
+
+.viz.frame.live .guard {
+  display: none;
+}
+
+.viz.frame.live .exit {
+  display: block;
+}
+
+/* Glosario */
+
+.term {
+  border-bottom: 1px dotted var(--teal);
+  cursor: help;
+}
+
+.tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 260px;
+  padding: 10px 12px;
+  font: 400 13px/1.45 system-ui;
+  color: var(--ink);
+  background: #0b132b;
+  border: 1px solid #3c5a64;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #0006;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s;
+}
+
+.tip.on {
+  opacity: 1;
+}
+
+/* Próximo capítulo */
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 880px;
+  margin: 44px 0 0;
+  padding: 18px 22px;
+  border: 1px solid #2a3b53;
+  border-radius: 12px;
+  background: #101a2b;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.next:hover {
+  border-color: var(--teal);
+  background: #12263a;
+}
+
+.next-k {
+  font-size: 11px;
+  letter-spacing: .19em;
+  font-weight: 750;
+  color: var(--teal);
+}
+
+.next strong {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.next-arrow {
+  color: var(--teal);
+  font-size: 22px;
+  transition: transform .25s;
+}
+
+.next:hover .next-arrow {
+  transform: translateX(6px);
 }
 
 /* Adaptación a dispositivos móviles */
+
+@media (max-width: 1199px) {
+  .rail {
+    display: none;
+  }
+}
 
 @media (max-width: 680px) {
 
@@ -598,6 +1184,11 @@ footer span {
 
   .hero::before {
     inset-inline: -18px;
+  }
+
+  .net {
+    left: -18px;
+    width: calc(100% + 36px);
   }
 
   .stats div {
@@ -664,11 +1255,58 @@ footer span {
   .callout {
     padding: 20px;
   }
+
+  .gap-row {
+    grid-template-columns: 56px minmax(0,1fr);
+  }
+
+  .next {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .next strong {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .next-arrow {
+    margin-left: auto;
+    order: 2;
+  }
+
+  .code-link {
+    padding: 15px;
+    gap: 10px;
+  }
 }
 
+/* Accesibilidad */
+
 @media (prefers-reduced-motion: reduce) {
+
   html {
     scroll-behavior: auto;
+  }
+
+  .js .rv,
+  .js .rise {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .tier-bar i,
+  .gap-fill,
+  .gap-delta {
+    transition: none;
+  }
+
+  h1 em,
+  .loading,
+  .viz.in::after {
+    animation: none;
   }
 }
 
@@ -676,6 +1314,27 @@ footer span {
 </head>
 
 <body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<div class="rail" role="navigation" aria-label="Progreso de lectura">
+
+  <a href="#niveles" data-t="Cómo leer el GCI"
+     aria-label="Cómo leer el GCI"></a>
+
+  <a href="#geografia" data-t="El mundo"
+     aria-label="El mundo"></a>
+
+  <a href="#brecha" data-t="La brecha"
+     aria-label="La brecha"></a>
+
+  <a href="#pilares" data-t="Los pilares"
+     aria-label="Los pilares"></a>
+
+  <a href="#metodologia" data-t="Conclusiones y fuentes"
+     aria-label="Conclusiones y fuentes"></a>
+
+</div>
 
 <header class="masthead">
   <span>DATA JOURNALISM</span>
@@ -688,12 +1347,11 @@ footer span {
 
 <section class="hero">
 
-  <div class="eyebrow">
-    <span class="pulse"></span>
-    INFORME ESPECIAL · CIBERSEGURIDAD
+  <div class="kicker">
+    ÍNDICE GLOBAL DE CIBERSEGURIDAD · 2024
   </div>
 
-  <h1>
+  <h1 aria-label="The Digital Defense Gap">
     The Digital<br>
     <em>Defense Gap</em>
   </h1>
@@ -754,7 +1412,9 @@ footer span {
 
   <p>
     El <strong>Global Cybersecurity Index (GCI)</strong>
-    de la Unión Internacional de Telecomunicaciones (ITU)
+    de la Unión Internacional de Telecomunicaciones
+    (<span class="term" tabindex="0"
+    data-def="Unión Internacional de Telecomunicaciones: el organismo de la ONU que publica el índice.">ITU</span>)
     mide el compromiso nacional con la ciberseguridad en
     una escala de 0 a 100. Al combinarlo con indicadores
     de conectividad y desarrollo económico, aparecen
@@ -774,7 +1434,10 @@ footer span {
   <p>
     La Unión Internacional de Telecomunicaciones (ITU)
     clasifica a las economías en cinco niveles de compromiso
-    con la ciberseguridad. El GCI va de 0 a 100 y reúne cinco
+    con la ciberseguridad. El
+    <span class="term" tabindex="0"
+    data-def="Global Cybersecurity Index: un puntaje de 0 a 100 que resume cinco pilares de ciberseguridad.">GCI</span>
+    va de 0 a 100 y reúne cinco
     pilares de hasta 20 puntos cada uno.
   </p>
 
@@ -833,7 +1496,8 @@ footer span {
       <div>
         <strong>En consolidación</strong>
         <small>
-          55 a menos de 85 · Medidas establecidas, con margen de mejora.
+          55 a menos de 85 · Medidas establecidas,
+          con margen de mejora.
         </small>
       </div>
 
@@ -852,7 +1516,8 @@ footer span {
       <div>
         <strong>En evolución</strong>
         <small>
-          20 a menos de 55 · Compromisos básicos en desarrollo.
+          20 a menos de 55 · Compromisos básicos
+          en desarrollo.
         </small>
       </div>
 
@@ -921,11 +1586,16 @@ footer span {
 
   </div>
 
+  <p class="hint" data-for="globe">
+    <span aria-hidden="true">↻</span>
+    Arrastrá para rotar el globo o buscá un país en el menú.
+  </p>
+
   <div class="viz" id="globe">
     <p class="loading">Cargando cartografía…</p>
     <noscript>
-      La visualización interactiva está disponible en la
-      versión publicada.
+      La visualización interactiva está disponible en
+      la versión publicada.
     </noscript>
   </div>
 
@@ -959,10 +1629,15 @@ footer span {
     </p>
 
     <p>
-      El coeficiente de correlación de Pearson entre GCI
-      y el porcentaje de usuarios de Internet es
+      El coeficiente de correlación de
+      <span class="term" tabindex="0"
+      data-def="Mide la asociación lineal entre dos variables en una escala de −1 a 1.">Pearson</span>
+      entre GCI y el porcentaje de usuarios de Internet es
       <strong>0,433</strong>; con el logaritmo del PBI
-      per cápita PPA es <strong>0,535</strong>.
+      per cápita
+      <span class="term" tabindex="0"
+      data-def="Paridad de poder adquisitivo: ajusta el ingreso por el costo de vida de cada país para poder compararlos.">PPA</span>
+      es <strong>0,535</strong>.
     </p>
 
     <p>
@@ -980,6 +1655,14 @@ footer span {
       src="digital_defense_gap_3d.html"
       loading="lazy">
     </iframe>
+
+    <button class="guard" type="button">
+      <span>Hacé clic para explorar el gráfico 3D</span>
+    </button>
+
+    <button class="exit" type="button">
+      ✕ Volver a la lectura
+    </button>
 
   </div>
 
@@ -1006,6 +1689,37 @@ footer span {
       <div>
         <strong>51,5</strong>
         <span>GCI sobre 100</span>
+      </div>
+
+    </div>
+
+    <div class="gap-gauge" aria-hidden="true">
+
+      <div class="gap-row">
+
+        <span>Internet</span>
+
+        <div class="gap-track">
+          <i class="gap-fill a" style="--v:89.7"></i>
+        </div>
+
+      </div>
+
+      <div class="gap-row">
+
+        <span>GCI</span>
+
+        <div class="gap-track">
+
+          <i class="gap-fill b" style="--v:51.5"></i>
+
+          <i class="gap-delta"
+             style="--from:51.5;--to:89.7">
+            <b>−38,14 pts</b>
+          </i>
+
+        </div>
+
       </div>
 
     </div>
@@ -1045,58 +1759,80 @@ footer span {
 
   </div>
 
-  <!-- Definición de los pilares -->
-
   <dl class="pillar-guide">
 
     <div>
+
       <dt>Legal</dt>
+
       <dd>
         Leyes y marcos regulatorios para abordar el
         ciberdelito y la ciberseguridad.
       </dd>
+
     </div>
 
     <div>
+
       <dt>Técnico</dt>
+
       <dd>
         Equipos de respuesta a incidentes, estándares
         técnicos y mecanismos de protección digital.
       </dd>
+
     </div>
 
     <div>
+
       <dt>Organizacional</dt>
+
       <dd>
         Estrategias nacionales, organismos responsables
         y coordinación de políticas.
       </dd>
+
     </div>
 
     <div>
+
       <dt>Desarrollo de capacidades</dt>
+
       <dd>
         Educación, formación de profesionales,
         concientización, investigación y desarrollo.
       </dd>
+
     </div>
 
     <div>
+
       <dt>Cooperación</dt>
+
       <dd>
         Acuerdos entre países, intercambio de información
         y alianzas públicas y privadas.
       </dd>
+
     </div>
 
   </dl>
 
+  <p class="hint" data-for="pillars">
+    <span aria-hidden="true">◎</span>
+    Filtrá por región o nivel y resaltá un país
+    para ver su detalle.
+  </p>
+
   <div class="viz" id="pillars">
+
     <p class="loading">Cargando los cinco pilares…</p>
+
     <noscript>
       La visualización interactiva está disponible
       en la versión publicada.
     </noscript>
+
   </div>
 
   <p class="figure-note">
@@ -1167,53 +1903,139 @@ footer span {
   <ul class="sources">
 
     <li>
-      <a href="https://data360.worldbank.org/en/api">
+      <a href="https://data360.worldbank.org/en/api"
+         target="_blank" rel="noopener noreferrer">
         World Bank Data360 API
       </a>
       · ITU GCI y WDI
     </li>
 
     <li>
-      <a href="https://www.itu.int/epublications/publication/global-cybersecurity-index-2024/">
+      <a href="https://www.itu.int/epublications/publication/global-cybersecurity-index-2024/"
+         target="_blank" rel="noopener noreferrer">
         ITU · Global Cybersecurity Index 2024
       </a>
     </li>
 
     <li>
-      <a href="https://worldbank.github.io/data360-mcp/">
+      <a href="https://worldbank.github.io/data360-mcp/"
+         target="_blank" rel="noopener noreferrer">
         Data360 MCP
       </a>
       · Validación complementaria
     </li>
 
     <li>
-      <a href="https://github.com/datasets/country-codes">
+      <a href="https://github.com/datasets/country-codes"
+         target="_blank" rel="noopener noreferrer">
         Country Codes
       </a>
       · Nombres, regiones e ISO
     </li>
 
     <li>
-      <a href="https://github.com/topojson/world-atlas">
+      <a href="https://github.com/topojson/world-atlas"
+         target="_blank" rel="noopener noreferrer">
         World Atlas / Natural Earth
       </a>
       · Cartografía
     </li>
 
-    <li>
-      <a href="https://observablehq.com/@milagrositba/the-digital-defense-gap">
-        Notebook Observable
-      </a>
-      · Código y visualizaciones
-    </li>
-
-    <li>
-      <a href="digital_defense_gap_2024.csv" download>
-        Descargar dataset maestro (CSV)
-      </a>
-    </li>
-
   </ul>
+
+  <!-- Código y reproducibilidad -->
+
+  <h3>Código y reproducibilidad</h3>
+
+  <p>
+    Los notebooks y el dataset maestro permiten
+    consultar el proceso de construcción de la base,
+    el análisis exploratorio y el desarrollo de
+    las visualizaciones.
+  </p>
+
+  <div class="code-links">
+
+    <!-- Notebook Python -->
+
+    <a class="code-link"
+       id="python-notebook"
+       href="https://github.com/milagroschalbaud/infovis"
+       target="_blank"
+       rel="noopener noreferrer">
+
+      <span class="code-icon" aria-hidden="true">
+        &lt;/&gt;
+      </span>
+
+      <div class="code-text">
+
+        <strong>Notebook Python</strong>
+
+        <small>
+          Extracción de datos, limpieza, integración,
+          análisis exploratorio y visualizaciones.
+          Consultar código y resultados en GitHub.
+        </small>
+
+      </div>
+
+      <span class="code-arrow" aria-hidden="true">↗</span>
+
+    </a>
+
+    <!-- Notebook Observable -->
+
+    <a class="code-link"
+       href="https://observablehq.com/@milagrositba/the-digital-defense-gap"
+       target="_blank"
+       rel="noopener noreferrer">
+
+      <span class="code-icon" aria-hidden="true">
+        { }
+      </span>
+
+      <div class="code-text">
+
+        <strong>Notebook Observable</strong>
+
+        <small>
+          Código y desarrollo de las visualizaciones
+          interactivas con D3.js.
+        </small>
+
+      </div>
+
+      <span class="code-arrow" aria-hidden="true">↗</span>
+
+    </a>
+
+    <!-- Dataset maestro -->
+
+    <a class="code-link"
+       href="digital_defense_gap_2024.csv"
+       download>
+
+      <span class="code-icon" aria-hidden="true">
+        CSV
+      </span>
+
+      <div class="code-text">
+
+        <strong>Dataset maestro</strong>
+
+        <small>
+          Base de datos consolidada de las 194 economías
+          analizadas.
+        </small>
+
+      </div>
+
+      <span class="code-arrow" aria-hidden="true">↓</span>
+
+    </a>
+
+  </div>
 
 </section>
 
@@ -1223,6 +2045,1140 @@ footer span {
   THE DIGITAL DEFENSE GAP
   <span>Trabajo práctico final · ITBA · 2026</span>
 </footer>
+
+<script>
+(function () {
+
+  "use strict";
+
+  var reduce = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  var $ = function(q, c) {
+    return Array.prototype.slice.call(
+      (c || document).querySelectorAll(q)
+    );
+  };
+
+  /* Enlace público al notebook Python */
+
+  var notebookLink = document.getElementById("python-notebook");
+
+  if (window.location.hostname.endsWith(".github.io")) {
+
+    var notebookURL = new URL(
+      "TP_Final_InfoVis_Cybersecurity%20%281%29.ipynb",
+      window.location.href
+    );
+
+    var notebookPath = notebookURL.pathname
+      .split("/")
+      .filter(Boolean);
+
+    var repository = notebookPath.shift();
+
+    var owner = window.location.hostname.replace(
+      ".github.io", ""
+    );
+
+    notebookLink.href =
+      "https://github.com/" +
+      owner + "/" +
+      repository + "/blob/HEAD/" +
+      notebookPath.join("/");
+
+  }
+
+  /* Barra de progreso y navegación activa */
+
+  var bar = document.getElementById("progress");
+  var rail = document.querySelector(".rail");
+  var ticking = false;
+
+  var railDots = $(".rail a");
+  var links = $("main nav a");
+
+  function setRail(id) {
+
+    var idx = -1;
+
+    railDots.forEach(function(a, i) {
+      if (a.getAttribute("href") === "#" + id) idx = i;
+    });
+
+    railDots.forEach(function(a, i) {
+      a.classList.toggle("active", i === idx);
+      a.classList.toggle("done", i < idx);
+    });
+
+  }
+
+  function onScroll() {
+
+    if (ticking) return;
+
+    ticking = true;
+
+    requestAnimationFrame(function() {
+
+      var h = document.documentElement.scrollHeight - innerHeight;
+
+      bar.style.transform =
+        "scaleX(" +
+        (h > 0 ? Math.min(1, scrollY / h) : 0) +
+        ")";
+
+      if (rail) rail.classList.toggle("show", scrollY > 500);
+
+      var current = null;
+
+      links.forEach(function(a) {
+
+        var section = document.querySelector(
+          a.getAttribute("href")
+        );
+
+        if (
+          section &&
+          section.getBoundingClientRect().top <= innerHeight * .38
+        ) {
+          current = section.id;
+        }
+
+      });
+
+      links.forEach(function(a) {
+        a.classList.toggle(
+          "active",
+          a.getAttribute("href") === "#" + current
+        );
+      });
+
+      setRail(current);
+
+      ticking = false;
+
+    });
+
+  }
+
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+
+  onScroll();
+
+  /* Animación de entrada de la portada */
+
+  $(
+    ".hero > .kicker, .hero > h1, .hero > .dek, " +
+    ".hero > .meta, .hero > .stats"
+  ).forEach(function(el, i) {
+
+    el.classList.add("rise");
+    el.style.setProperty("--i", i);
+
+  });
+
+  /* Texto que se descifra */
+
+  var em = document.querySelector("h1 em");
+
+  if (em && !reduce) {
+
+    var finalText = em.textContent;
+    var glyphs = "01#$%&<>/\\|=+*";
+    var t0 = performance.now() + 500;
+    var dur = 1200;
+
+    em.setAttribute("aria-hidden", "true");
+
+    (function tick(now) {
+
+      var p = Math.max(
+        0,
+        Math.min(1, (now - t0) / dur)
+      );
+
+      var out = "";
+
+      for (var i = 0; i < finalText.length; i++) {
+
+        var c = finalText[i];
+
+        out += (
+          c === " " ||
+          i < p * finalText.length
+        ) ? c : glyphs[
+          Math.floor(Math.random() * glyphs.length)
+        ];
+
+      }
+
+      em.textContent = out;
+
+      if (p < 1) requestAnimationFrame(tick);
+      else em.textContent = finalText;
+
+    })(performance.now());
+
+  }
+
+  /* Red de fondo: nodos, paquetes y escudos */
+
+  (function network() {
+
+    var hero = document.querySelector(".hero");
+
+    if (!hero) return;
+
+    var cv = document.createElement("canvas");
+
+    cv.className = "net";
+    cv.setAttribute("aria-hidden", "true");
+
+    hero.insertBefore(cv, hero.firstChild);
+
+    var ctx = cv.getContext("2d");
+
+    if (!ctx) return;
+
+    var W = 0;
+    var H = 0;
+
+    var nodes = [];
+    var packets = [];
+    var rings = [];
+
+    var mouse = {
+      x: -999,
+      y: -999
+    };
+
+    var LINK = 125;
+    var running = false;
+    var last = 0;
+    var nextPacket = 0;
+    var visible = true;
+    var raf = 0;
+
+    var TEAL = "73,213,195";
+    var RED = "228,109,118";
+
+    function resize() {
+
+      var r = cv.getBoundingClientRect();
+
+      var dpr = Math.min(
+        devicePixelRatio || 1, 2
+      );
+
+      W = r.width;
+      H = r.height;
+
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var n = Math.min(
+        85,
+        Math.round(W * H / 11000)
+      );
+
+      nodes = [];
+
+      for (var i = 0; i < n; i++) {
+
+        nodes.push({
+
+          x: Math.random() * W,
+          y: Math.random() * H,
+
+          vx: (Math.random() - .5) * .3,
+          vy: (Math.random() - .5) * .3,
+
+          r: 1.3 + Math.random() * 1.5,
+
+          shield: Math.random() < .22,
+
+          flash: 0,
+          fc: TEAL
+
+        });
+
+      }
+
+      packets = [];
+      rings = [];
+
+      if (reduce) draw(0, true);
+
+    }
+
+    function hex(x, y, r) {
+
+      ctx.beginPath();
+
+      for (var k = 0; k < 6; k++) {
+
+        var a = Math.PI / 3 * k + Math.PI / 6;
+
+        ctx[k ? "lineTo" : "moveTo"](
+          x + r * Math.cos(a),
+          y + r * Math.sin(a)
+        );
+
+      }
+
+      ctx.closePath();
+
+    }
+
+    function draw(dt, still) {
+
+      ctx.clearRect(0, 0, W, H);
+
+      var links = [];
+      var i, j, a, b, dx, dy, d;
+
+      if (!still) {
+
+        for (i = 0; i < nodes.length; i++) {
+
+          a = nodes[i];
+
+          dx = mouse.x - a.x;
+          dy = mouse.y - a.y;
+          d = Math.hypot(dx, dy);
+
+          if (d < 170 && d > 1) {
+
+            a.vx += dx / d * .012;
+            a.vy += dy / d * .012;
+
+          }
+
+          a.vx = a.vx * .992 + (Math.random() - .5) * .01;
+          a.vy = a.vy * .992 + (Math.random() - .5) * .01;
+
+          a.x += a.vx * dt * .06;
+          a.y += a.vy * dt * .06;
+
+          if (a.x < 0 || a.x > W) a.vx *= -1;
+          if (a.y < 0 || a.y > H) a.vy *= -1;
+
+          a.flash = Math.max(0, a.flash - dt / 600);
+
+        }
+
+      }
+
+      ctx.lineWidth = 1;
+
+      for (i = 0; i < nodes.length; i++) {
+
+        for (j = i + 1; j < nodes.length; j++) {
+
+          a = nodes[i];
+          b = nodes[j];
+
+          d = Math.hypot(a.x - b.x, a.y - b.y);
+
+          if (d < LINK) {
+
+            ctx.strokeStyle =
+              "rgba(" + TEAL + "," +
+              ((1 - d / LINK) * .3) + ")";
+
+            ctx.beginPath();
+
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+
+            ctx.stroke();
+
+            links.push([a, b]);
+
+          }
+
+        }
+
+        d = Math.hypot(
+          nodes[i].x - mouse.x,
+          nodes[i].y - mouse.y
+        );
+
+        if (d < 150) {
+
+          ctx.strokeStyle =
+            "rgba(" + TEAL + "," +
+            ((1 - d / 150) * .6) + ")";
+
+          ctx.beginPath();
+
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(mouse.x, mouse.y);
+
+          ctx.stroke();
+
+        }
+
+      }
+
+      for (i = 0; i < nodes.length; i++) {
+
+        a = nodes[i];
+
+        if (a.shield) {
+
+          ctx.strokeStyle =
+            "rgba(" + TEAL + "," +
+            (.55 + a.flash * .45) + ")";
+
+          ctx.fillStyle = "rgba(" + TEAL + ",.12)";
+
+          hex(a.x, a.y, a.r + 3.2);
+
+          ctx.fill();
+          ctx.stroke();
+
+        }
+
+        ctx.fillStyle = a.flash > 0
+          ? "rgba(" + a.fc + "," +
+            (.5 + a.flash * .5) + ")"
+          : "rgba(169,182,202,.7)";
+
+        ctx.beginPath();
+
+        ctx.arc(
+          a.x,
+          a.y,
+          a.r + a.flash * 2,
+          0,
+          6.2832
+        );
+
+        ctx.fill();
+
+      }
+
+      if (still) return;
+
+      nextPacket -= dt;
+
+      if (nextPacket <= 0 && links.length) {
+
+        var l = links[
+          Math.floor(Math.random() * links.length)
+        ];
+
+        packets.push({
+
+          from: l[0],
+          to: l[1],
+          t: 0,
+          sp: .0007 + Math.random() * .0006
+
+        });
+
+        nextPacket = 500 + Math.random() * 800;
+
+      }
+
+      packets = packets.filter(function(p) {
+
+        p.t += p.sp * dt;
+
+        var x = p.from.x + (p.to.x - p.from.x) * p.t;
+
+        var y = p.from.y + (p.to.y - p.from.y) * p.t;
+
+        var g = ctx.createRadialGradient(
+          x, y, 0, x, y, 9
+        );
+
+        g.addColorStop(0, "rgba(" + RED + ",.9)");
+        g.addColorStop(1, "rgba(" + RED + ",0)");
+
+        ctx.fillStyle = g;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, 6.2832);
+        ctx.fill();
+
+        if (p.t >= 1) {
+
+          var blocked = p.to.shield;
+
+          p.to.flash = 1;
+          p.to.fc = blocked ? TEAL : RED;
+
+          rings.push({
+
+            x: p.to.x,
+            y: p.to.y,
+            t: 0,
+            c: blocked ? TEAL : RED,
+            big: blocked
+
+          });
+
+          return false;
+
+        }
+
+        return true;
+
+      });
+
+      rings = rings.filter(function(r) {
+
+        r.t += dt / 900;
+
+        var rad = 4 + r.t * (r.big ? 34 : 18);
+
+        ctx.strokeStyle =
+          "rgba(" + r.c + "," +
+          Math.max(0, (1 - r.t) * .8) + ")";
+
+        ctx.beginPath();
+
+        ctx.arc(r.x, r.y, rad, 0, 6.2832);
+
+        ctx.stroke();
+
+        return r.t < 1;
+
+      });
+
+    }
+
+    function loop(now) {
+
+      if (!running) return;
+
+      var dt = Math.min(50, now - last);
+
+      last = now;
+
+      draw(dt);
+
+      raf = requestAnimationFrame(loop);
+
+    }
+
+    function start() {
+
+      if (
+        running ||
+        reduce ||
+        document.hidden ||
+        !visible
+      ) return;
+
+      running = true;
+
+      last = performance.now();
+
+      raf = requestAnimationFrame(loop);
+
+    }
+
+    function stop() {
+
+      running = false;
+
+      cancelAnimationFrame(raf);
+
+    }
+
+    hero.addEventListener("pointermove", function(e) {
+
+      var r = cv.getBoundingClientRect();
+
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+
+    });
+
+    hero.addEventListener("pointerleave", function() {
+
+      mouse.x = -999;
+      mouse.y = -999;
+
+    });
+
+    if ("ResizeObserver" in window) {
+
+      new ResizeObserver(resize).observe(hero);
+
+    } else {
+
+      addEventListener("resize", resize);
+
+    }
+
+    resize();
+
+    if ("IntersectionObserver" in window) {
+
+      new IntersectionObserver(function(es) {
+
+        visible = es[0].isIntersecting;
+
+        visible ? start() : stop();
+
+      }).observe(hero);
+
+    } else start();
+
+    document.addEventListener("visibilitychange", function() {
+
+      document.hidden ? stop() : start();
+
+    });
+
+  })();
+
+  /* Foco del cursor en los indicadores */
+
+  $(".stats div").forEach(function(d) {
+
+    d.addEventListener("pointermove", function(e) {
+
+      var r = d.getBoundingClientRect();
+
+      d.style.setProperty(
+        "--mx",
+        (e.clientX - r.left) + "px"
+      );
+
+      d.style.setProperty(
+        "--my",
+        (e.clientY - r.top) + "px"
+      );
+
+    });
+
+  });
+
+  /* Barra proporcional por nivel */
+
+  var rows = $(".tier-row");
+
+  var guide = document.querySelector(".tier-guide");
+
+  var tierBar = null;
+
+  if (guide && rows.length) {
+
+    tierBar = document.createElement("div");
+
+    tierBar.className = "tier-bar";
+
+    tierBar.setAttribute("aria-hidden", "true");
+
+    rows.forEach(function(row, i) {
+
+      var tag = row.querySelector(".tier-tag");
+
+      var n = parseInt(
+        row.querySelector(".tier-count").textContent,
+        10
+      ) || 1;
+
+      var seg = document.createElement("i");
+
+      seg.textContent = tag.textContent.trim();
+
+      seg.style.background =
+        getComputedStyle(tag).backgroundColor;
+
+      seg.style.setProperty("--n", n);
+      seg.style.setProperty("--i", i);
+
+      seg.title =
+        tag.textContent.trim() +
+        " · " + n + " economías";
+
+      tierBar.appendChild(seg);
+
+    });
+
+    guide.parentNode.insertBefore(tierBar, guide);
+
+    var segs = $("i", tierBar);
+
+    function highlight(k) {
+
+      segs.forEach(function(s, j) {
+
+        s.classList.toggle(
+          "dim",
+          k !== null && j !== k
+        );
+
+      });
+
+      rows.forEach(function(r, j) {
+
+        r.classList.toggle(
+          "dim",
+          k !== null && j !== k
+        );
+
+      });
+
+    }
+
+    rows.forEach(function(r, i) {
+
+      r.addEventListener("pointerenter", function() {
+        highlight(i);
+      });
+
+      r.addEventListener("pointerleave", function() {
+        highlight(null);
+      });
+
+    });
+
+    segs.forEach(function(s, i) {
+
+      s.addEventListener("pointerenter", function() {
+        highlight(i);
+      });
+
+      s.addEventListener("pointerleave", function() {
+        highlight(null);
+      });
+
+    });
+
+  }
+
+  /* Tarjetas Siguiente */
+
+  var order = [
+
+    "niveles",
+    "geografia",
+    "brecha",
+    "pilares",
+    "metodologia"
+
+  ];
+
+  order.slice(0, -1).forEach(function(id, i) {
+
+    var cur = document.getElementById(id);
+
+    var nxt = document.getElementById(order[i + 1]);
+
+    if (!cur || !nxt) return;
+
+    var h = nxt.querySelector("h2");
+
+    var a = document.createElement("a");
+
+    a.className = "next";
+
+    a.href = "#" + order[i + 1];
+
+    a.innerHTML =
+      '<span class="next-k">SIGUIENTE</span>' +
+      '<strong></strong>' +
+      '<span class="next-arrow" aria-hidden="true">→</span>';
+
+    a.querySelector("strong").textContent =
+      h ? h.textContent.trim() : "";
+
+    cur.appendChild(a);
+
+  });
+
+  /* Pistas de uso */
+
+  $(".hint").forEach(function(h) {
+
+    var box = document.getElementById(
+      h.getAttribute("data-for")
+    );
+
+    if (!box) return;
+
+    box.addEventListener("pointerdown", function() {
+
+      h.classList.add("done");
+
+    }, { once: true });
+
+  });
+
+  /* Protección del scroll del gráfico 3D */
+
+  var frame = document.querySelector(".viz.frame");
+
+  if (frame) {
+
+    var on = function() {
+
+      frame.classList.add("live");
+
+    };
+
+    var off = function() {
+
+      frame.classList.remove("live");
+
+    };
+
+    frame.querySelector(".guard")
+      .addEventListener("click", on);
+
+    frame.querySelector(".exit")
+      .addEventListener("click", off);
+
+    frame.addEventListener("pointerleave", function(e) {
+
+      if (e.pointerType === "mouse") off();
+
+    });
+
+    document.addEventListener("pointerdown", function(e) {
+
+      if (!frame.contains(e.target)) off();
+
+    });
+
+  }
+
+  /* Glosario */
+
+  var tip = document.createElement("div");
+
+  tip.className = "tip";
+
+  tip.setAttribute("role", "tooltip");
+
+  document.body.appendChild(tip);
+
+  var tipFor = null;
+
+  function showTip(el) {
+
+    tip.textContent = el.getAttribute("data-def");
+
+    tip.classList.add("on");
+
+    tipFor = el;
+
+    var r = el.getBoundingClientRect();
+
+    var w = tip.offsetWidth;
+
+    var h = tip.offsetHeight;
+
+    var x = Math.max(
+      10,
+      Math.min(
+        innerWidth - w - 10,
+        r.left + r.width / 2 - w / 2
+      )
+    );
+
+    var y = r.top - h - 10;
+
+    if (y < 10) y = r.bottom + 10;
+
+    tip.style.left = x + "px";
+
+    tip.style.top = y + "px";
+
+  }
+
+  function hideTip() {
+
+    tip.classList.remove("on");
+
+    tipFor = null;
+
+  }
+
+  $(".term").forEach(function(t) {
+
+    t.addEventListener("pointerenter", function(e) {
+
+      if (e.pointerType === "mouse") showTip(t);
+
+    });
+
+    t.addEventListener("pointerleave", function(e) {
+
+      if (e.pointerType === "mouse") hideTip();
+
+    });
+
+    t.addEventListener("focus", function() {
+
+      showTip(t);
+
+    });
+
+    t.addEventListener("blur", hideTip);
+
+    t.addEventListener("click", function(e) {
+
+      e.stopPropagation();
+
+      tipFor === t ? hideTip() : showTip(t);
+
+    });
+
+  });
+
+  document.addEventListener("click", hideTip);
+
+  addEventListener("scroll", hideTip, { passive: true });
+
+  /* Aparición al hacer scroll */
+
+  var groups = [
+
+    [".intro p", 0],
+    [".chapter .kicker", 0],
+    [".chapter h2", 0],
+
+    [".chapter.prose > p", 0],
+    [".chapter .prose p", 0],
+
+    [".figure-note", 0],
+    [".viz", 0],
+    [".next", 0],
+    [".hint", 0],
+    [".callout", 0],
+
+    ["details", 0],
+    ["#metodologia h3", 0],
+
+    [".tier-row", .08],
+    [".pillar-guide > div", .08],
+    [".sources li", .06],
+    [".code-link", .08]
+
+  ];
+
+  var targets = [];
+
+  groups.forEach(function(g) {
+
+    $(g[0]).forEach(function(el, i) {
+
+      if (targets.indexOf(el) !== -1) return;
+
+      el.classList.add("rv");
+
+      if (g[1]) {
+
+        el.style.setProperty(
+          "--d",
+          (i * g[1]) + "s"
+        );
+
+      }
+
+      targets.push(el);
+
+    });
+
+  });
+
+  var extras = [tierBar].concat($(".gap-gauge"));
+
+  extras.forEach(function(el) {
+
+    if (el) targets.push(el);
+
+  });
+
+  function reveal(el) {
+
+    el.classList.add("in");
+
+    if (el.style.getPropertyValue("--d")) {
+
+      setTimeout(function() {
+
+        el.style.removeProperty("--d");
+
+      }, 1600);
+
+    }
+
+  }
+
+  if (!reduce && "IntersectionObserver" in window) {
+
+    var io = new IntersectionObserver(function(entries) {
+
+      entries.forEach(function(e) {
+
+        if (!e.isIntersecting) return;
+
+        reveal(e.target);
+
+        io.unobserve(e.target);
+
+      });
+
+    }, {
+
+      threshold: .12,
+      rootMargin: "0px 0px -6% 0px"
+
+    });
+
+    targets.forEach(function(el) {
+
+      io.observe(el);
+
+    });
+
+  } else {
+
+    targets.forEach(reveal);
+
+  }
+
+  /* Contadores */
+
+  var counters = $(
+
+    ".stats strong, " +
+    ".tier-count, " +
+    ".callout-numbers strong"
+
+  );
+
+  function parse(el) {
+
+    var node = null;
+
+    for (var i = 0; i < el.childNodes.length; i++) {
+
+      if (
+        el.childNodes[i].nodeType === 3 &&
+        /\d/.test(el.childNodes[i].nodeValue)
+      ) {
+
+        node = el.childNodes[i];
+
+        break;
+
+      }
+
+    }
+
+    if (!node) return null;
+
+    var m = node.nodeValue.trim().match(/^([\d.,]+)(.*)$/);
+
+    if (!m) return null;
+
+    return {
+
+      node: node,
+      suffix: m[2],
+
+      dec: (m[1].split(",")[1] || "").length,
+
+      value: parseFloat(
+        m[1].replace(/\./g, "").replace(",", ".")
+      )
+
+    };
+
+  }
+
+  function fmt(c, v) {
+
+    return v.toLocaleString("es-AR", {
+
+      minimumFractionDigits: c.dec,
+      maximumFractionDigits: c.dec
+
+    }) + c.suffix;
+
+  }
+
+  function run(c) {
+
+    var t0 = performance.now();
+
+    var dur = 1500;
+
+    (function step(now) {
+
+      var p = Math.min(1, (now - t0) / dur);
+
+      var e = 1 - Math.pow(1 - p, 3);
+
+      c.node.nodeValue = fmt(c, c.value * e);
+
+      if (p < 1) requestAnimationFrame(step);
+
+      else c.node.nodeValue = fmt(c, c.value);
+
+    })(t0);
+
+  }
+
+  var parsed = [];
+
+  counters.forEach(function(el) {
+
+    var c = parse(el);
+
+    if (!c) return;
+
+    c.el = el;
+
+    parsed.push(c);
+
+  });
+
+  if (!reduce && "IntersectionObserver" in window) {
+
+    var cio = new IntersectionObserver(function(entries) {
+
+      entries.forEach(function(e) {
+
+        if (!e.isIntersecting) return;
+
+        parsed.forEach(function(c) {
+
+          if (c.el === e.target) run(c);
+
+        });
+
+        cio.unobserve(e.target);
+
+      });
+
+    }, { threshold: .6 });
+
+    parsed.forEach(function(c) {
+
+      cio.observe(c.el);
+
+    });
+
+  }
+
+})();
+</script>
 
 </body>
 </html>
