@@ -1310,6 +1310,35 @@ footer span {
   }
 }
 
+/* Ficha dinámica y PCA */
+.country-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+#country-name{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:5px 0;color:var(--ink);line-height:1.12}
+.country-meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.country-tier,.gap-badge{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.2;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.02em;background:#25334b;color:#e9edf5;border:1px solid #42526a}
+.country-tier[data-tier=T1]{color:#22B8A7;border-color:#22b8a777;background:#22b8a71a}
+.country-tier[data-tier=T2]{color:#5BA9D5;border-color:#5ba9d577;background:#5ba9d51a}
+.country-tier[data-tier=T3]{color:#A2AABB;border-color:#a2aabb77;background:#a2aabb1a}
+.country-tier[data-tier=T4]{color:#E9AA49;border-color:#e9aa4977;background:#e9aa491a}
+.country-tier[data-tier=T5]{color:#E46D76;border-color:#e46d7677;background:#e46d761a}
+.country-picker{display:flex;flex-direction:column;gap:6px;min-width:205px;max-width:360px;flex:0 1 300px}
+.country-picker label{font-size:12px;color:var(--muted)}
+.country-picker select{width:100%;background:#0b132b;border:1px solid #3a5265;color:var(--ink);border-radius:9px;font:inherit;padding:10px}
+.country-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 26px}
+.country-metrics strong{font-size:clamp(26px,3.9vw,45px);white-space:nowrap}
+.country-metrics div:nth-child(3) strong{color:var(--ink);font-size:clamp(25px,3.4vw,38px)}
+#country-gauge{margin-top:12px;margin-bottom:19px}
+#country-gauge .gap-fill{width:calc(var(--v)*1%);transition:width .45s ease}
+#country-gauge .gap-delta{opacity:1;transition:left .45s ease,width .45s ease}
+#country-gauge .gap-delta[hidden]{display:none}
+.country-insight{display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+.country-insight p{flex:1;min-width:220px;margin:0;line-height:1.55}
+.gap-badge.negative{color:#f08a92;border-color:#e46d7677;background:#e46d7619}
+.gap-badge.positive{color:#65d7c8;border-color:#49d5c377;background:#49d5c319}
+.country-hint{font-size:12px;color:var(--muted)!important;margin-bottom:0}
+.pca-frame{padding:0!important;overflow:hidden;border-radius:15px;background:#0b132b}
+.pca-frame iframe{display:block;width:100%;height:710px;border:0;background:#0b132b}
+@media(max-width:650px){.country-picker{flex:1 1 100%;max-width:none}.country-metrics{grid-template-columns:1fr 1fr;gap:14px}.country-metrics div:nth-child(3){grid-column:1/-1}.pca-frame iframe{height:740px}}
+@media(prefers-reduced-motion:reduce){#country-gauge .gap-fill,#country-gauge .gap-delta{transition:none}}
 </style>
 </head>
 
@@ -1330,6 +1359,8 @@ footer span {
 
   <a href="#pilares" data-t="Los pilares"
      aria-label="Los pilares"></a>
+
+  <a href="#perfiles" data-t="Perfiles PCA" aria-label="Perfiles PCA"></a>
 
   <a href="#metodologia" data-t="Conclusiones y fuentes"
      aria-label="Conclusiones y fuentes"></a>
@@ -1396,6 +1427,7 @@ footer span {
   <a href="#geografia">01 · El mundo</a>
   <a href="#brecha">02 · La brecha</a>
   <a href="#pilares">03 · Los pilares</a>
+  <a href="#perfiles">04 · Perfiles PCA</a>
   <a href="#metodologia">Fuentes</a>
 
 </nav>
@@ -1651,6 +1683,7 @@ footer span {
   <div class="viz frame">
 
     <iframe
+      id="scatter3d-frame"
       title="Scatter plot tridimensional de conectividad, ingresos y GCI"
       src="digital_defense_gap_3d.html"
       loading="lazy">
@@ -1671,65 +1704,49 @@ footer span {
     en los tres ejes · PBI por habitante en dólares
     internacionales corrientes, eje logarítmico.
     Rotá, acercá y seleccioná categorías desde la leyenda.
+    Hacé clic en un círculo para actualizar la ficha del país.
   </p>
 
-  <!-- Caso Argentina -->
-
-  <aside class="callout">
-
-    <div class="kicker">CASO / ARGENTINA</div>
-
-    <div class="callout-numbers">
-
+  <!-- Ficha dinámica del país seleccionado -->
+  <aside class="callout" id="country-card" aria-labelledby="country-name">
+    <div class="country-top">
       <div>
-        <strong>89,7%</strong>
-        <span>usuarios de Internet</span>
+        <div class="kicker">PAÍS SELECCIONADO</div>
+        <h3 id="country-name">Argentina</h3>
+        <div class="country-meta">
+          <span id="country-region">Américas</span>
+          <span class="country-tier" id="country-tier" data-tier="T4">T4</span>
+        </div>
       </div>
-
-      <div>
-        <strong>51,5</strong>
-        <span>GCI sobre 100</span>
+      <div class="country-picker">
+        <label for="country-select">Explorá otro país</label>
+        <select id="country-select" disabled>
+          <option value="ARG">Argentina</option>
+        </select>
       </div>
-
     </div>
 
-    <div class="gap-gauge" aria-hidden="true">
-
-      <div class="gap-row">
-
-        <span>Internet</span>
-
-        <div class="gap-track">
-          <i class="gap-fill a" style="--v:89.7"></i>
-        </div>
-
-      </div>
-
-      <div class="gap-row">
-
-        <span>GCI</span>
-
-        <div class="gap-track">
-
-          <i class="gap-fill b" style="--v:51.5"></i>
-
-          <i class="gap-delta"
-             style="--from:51.5;--to:89.7">
-            <b>−38,14 pts</b>
-          </i>
-
-        </div>
-
-      </div>
-
+    <div class="callout-numbers country-metrics">
+      <div><strong id="country-internet">89,7%</strong><span>usuarios de Internet</span></div>
+      <div><strong id="country-gci">51,5</strong><span>GCI sobre 100</span></div>
+      <div><strong id="country-gdp">30.475</strong><span>PBI per cápita PPA · USD int.</span></div>
     </div>
 
-    <p>
-      La distancia numérica entre ambos indicadores es de
-      38,14 puntos de escala. Es un contraste exploratorio,
-      no una probabilidad de sufrir ciberataques.
-    </p>
+    <div class="gap-gauge in" id="country-gauge" aria-hidden="true">
+      <div class="gap-row"><span>Internet</span><div class="gap-track" id="internet-track">
+        <i class="gap-fill a" id="internet-fill" style="--v:89.667152"></i>
+      </div></div>
+      <div class="gap-row"><span>GCI</span><div class="gap-track" id="gci-track">
+        <i class="gap-fill b" id="gci-fill" style="--v:51.525053"></i>
+        <i class="gap-delta" id="country-delta" style="--from:51.525053;--to:89.667152"><b id="delta-label">−38,14 pts</b></i>
+      </div></div>
+    </div>
 
+    <div class="country-insight" aria-live="polite">
+      <span id="country-gap-badge" class="gap-badge negative">−38,14 pts</span>
+      <p id="country-insight-text">El GCI de Argentina está 38,14 puntos de escala por debajo del porcentaje de usuarios de Internet. Es un contraste exploratorio, no una probabilidad de sufrir ciberataques.</p>
+    </div>
+    <p class="country-hint">Seleccioná un círculo en el gráfico 3D o elegí un país en el menú.</p>
   </aside>
 
 </section>
@@ -1842,6 +1859,20 @@ footer span {
 
 </section>
 
+<!-- Visualización 4 -->
+<section id="perfiles" class="chapter">
+  <div class="kicker">04 / ANÁLISIS MULTIVARIADO</div>
+  <h2>Una nueva mirada a los perfiles de ciberseguridad</h2>
+  <div class="prose">
+    <p>Los cinco pilares del GCI describen distintas facetas del compromiso con la ciberseguridad. El análisis de componentes principales (PCA) los sintetiza en dos dimensiones que conservan el <strong>90,74% de la variabilidad</strong> de los indicadores estandarizados.</p>
+    <p>Los círculos cercanos representan países con perfiles aproximadamente similares. El color identifica el nivel ITU, que se utiliza como referencia visual y no como variable de entrada del PCA.</p>
+  </div>
+  <div class="viz pca-frame" id="pca-viz">
+    <iframe title="PCA interactivo de 194 economías" src="digital_defense_gap_pca.html" loading="lazy"></iframe>
+  </div>
+  <p class="figure-note">Python / Vega-Lite (gramática de Altair) · 194 economías · Cinco pilares estandarizados · PCA 1: 85,26% · PCA 2: 5,48% de variabilidad explicada. La separación por niveles no es una validación independiente, ya que el GCI se deriva de los mismos pilares.</p>
+</section>
+
 <!-- Conclusiones y metodología -->
 
 <section class="chapter prose" id="metodologia">
@@ -1894,6 +1925,7 @@ footer span {
 
     <p>
       Los niveles T1–T5 siguen la clasificación del GCI 2024.
+      El PCA se ajustó exclusivamente sobre los cinco pilares estandarizados, sin incluir el GCI total ni las variables socioeconómicas. No se imputaron datos de los pilares: las 194 economías tienen información completa.
     </p>
 
   </details>
@@ -2767,6 +2799,9 @@ footer span {
     "geografia",
     "brecha",
     "pilares",
+
+    "perfiles",
+
     "metodologia"
 
   ];
@@ -3057,8 +3092,7 @@ footer span {
   var counters = $(
 
     ".stats strong, " +
-    ".tier-count, " +
-    ".callout-numbers strong"
+    ".tier-count"
 
   );
 
@@ -3180,5 +3214,109 @@ footer span {
 })();
 </script>
 
+<script>
+(function(){
+  "use strict";
+  const get=id=>document.getElementById(id);
+  const select=get("country-select"), frame=get("scatter3d-frame");
+  const byCode=new Map(), byName=new Map();
+  let activeCode="ARG";
+  const num=v=>v===null||v===undefined||String(v).trim()===""?NaN:Number(v);
+  const fmt=(v,n=1)=>Number.isFinite(v)?v.toLocaleString("es-AR",{minimumFractionDigits:n,maximumFractionDigits:n}):"—";
+  const regions={Americas:"Américas",Africa:"África",Asia:"Asia",Europe:"Europa",Oceania:"Oceanía"};
+  function normalize(r){
+    return {iso3:r.iso3,country:r.country,region:r.region,tier:r.tier,
+            internet_pct:num(r.internet_pct),gci:num(r.gci),gdp_pc_ppp:num(r.gdp_pc_ppp)};
+  }
+  function showCountry(raw){
+    const d=normalize(raw), gap=d.gci-d.internet_pct;
+    if(d.iso3)activeCode=d.iso3;
+    get("country-name").textContent=d.country||d.iso3||"País";
+    get("country-region").textContent=regions[d.region]||d.region||"";
+    get("country-tier").textContent=d.tier||"—";
+    get("country-tier").dataset.tier=d.tier||"";
+    get("country-internet").textContent=Number.isFinite(d.internet_pct)?fmt(d.internet_pct)+"%":"—";
+    get("country-gci").textContent=fmt(d.gci);
+    get("country-gdp").textContent=fmt(d.gdp_pc_ppp,0);
+    const clamp=v=>Math.max(0,Math.min(100,Number.isFinite(v)?v:0));
+    get("internet-fill").style.setProperty("--v",clamp(d.internet_pct));
+    get("gci-fill").style.setProperty("--v",clamp(d.gci));
+    const delta=get("country-delta"), badge=get("country-gap-badge");
+    if(Number.isFinite(gap)){
+      const sign=gap<0?"−":gap>0?"+":"";
+      const gapText=sign+fmt(Math.abs(gap),2)+" pts";
+      const lo=clamp(Math.min(d.gci,d.internet_pct)),hi=clamp(Math.max(d.gci,d.internet_pct));
+      delta.hidden=Math.abs(gap)<0.005;
+      delta.style.setProperty("--from",lo);
+      delta.style.setProperty("--to",hi);
+      get(gap<=0?"gci-track":"internet-track").appendChild(delta);
+      get("delta-label").textContent=gapText;
+      badge.textContent=gapText;
+      badge.className="gap-badge "+(gap<0?"negative":gap>0?"positive":"");
+      get("country-insight-text").textContent=Math.abs(gap)<0.005?
+        "Ambos indicadores tienen valores prácticamente iguales en la escala 0–100. Es un contraste exploratorio, no una probabilidad de sufrir ciberataques.":
+        "El GCI de "+d.country+" está "+fmt(Math.abs(gap),2)+" puntos de escala "+(gap<0?"por debajo":"por encima")+" del porcentaje de usuarios de Internet. Es un contraste exploratorio, no una probabilidad de sufrir ciberataques.";
+    }else{
+      delta.hidden=true;badge.textContent="Sin datos";badge.className="gap-badge";
+      get("country-insight-text").textContent="No hay datos completos para calcular esta brecha.";
+    }
+    if(d.iso3 && Array.from(select.options).some(o=>o.value===d.iso3)) select.value=d.iso3;
+  }
+  // Carga el mismo CSV maestro que utiliza el resto del artículo.
+  async function loadCountries(){
+    try{
+      if(!window.d3||typeof d3.csv!=="function") return;
+      const raw=await d3.csv("digital_defense_gap_2024.csv");
+      const rows=raw.map(normalize).filter(r=>r.iso3&&Number.isFinite(r.gci)&&Number.isFinite(r.internet_pct)&&Number.isFinite(r.gdp_pc_ppp)&&r.gdp_pc_ppp>0);
+      rows.forEach(r=>{byCode.set(r.iso3,r);byName.set(r.country,r)});
+      const prev=activeCode;
+      select.replaceChildren();
+      rows.sort((a,b)=>a.country.localeCompare(b.country,"es")).forEach(r=>{
+        const option=document.createElement("option");option.value=r.iso3;option.textContent=r.country;select.appendChild(option);
+      });
+      select.disabled=!rows.length;
+      if(byCode.has(prev)){select.value=prev;showCountry(byCode.get(prev));}
+    }catch(e){ console.warn("No se pudo cargar el selector de países",e); }
+  }
+  select.addEventListener("change",()=>{const r=byCode.get(select.value);if(r) showCountry(r);});
+
+  // El gráfico Plotly 3D vive en un iframe del mismo dominio.
+  // Escuchamos plotly_click directamente, sin modificar el archivo original.
+  function handlePoint(event){
+    const p=event&&event.points&&event.points[0];if(!p)return;
+    const trace=p.data||p.fullData||{};
+    const idx=p.pointNumber??p.pointIndex;
+    const cd=p.customdata??(Array.isArray(trace.customdata)?trace.customdata[idx]:null);
+    const name=p.hovertext||(Array.isArray(trace.hovertext)?trace.hovertext[idx]:trace.hovertext)||
+      (Array.isArray(trace.text)?trace.text[idx]:trace.text)||"";
+    const code=Array.isArray(cd)?cd[0]:trace.name==="Argentina"?"ARG":"";
+    const known=byCode.get(code)||byName.get(name);
+    if(known){showCountry(known);return;}
+    if(!name&&!code)return;
+    // Si el CSV tarda o no está accesible, se usan los valores del propio punto.
+    showCountry({iso3:code,country:name||code,region:Array.isArray(cd)?cd[1]:"",tier:Array.isArray(cd)?cd[3]:trace.name==="Argentina"?"T4":trace.name,
+      internet_pct:p.x,gci:p.z,gdp_pc_ppp:p.y});
+  }
+  let bound=null,retry=null;
+  function bindPlot(){
+    try{
+      const doc=frame.contentDocument;
+      const plot=doc&&doc.querySelector(".js-plotly-plot");
+      if(!plot||typeof plot.on!=="function")return false;
+      if(plot!==bound){plot.on("plotly_click",handlePoint);bound=plot;}
+      return true;
+    }catch(e){return false;}
+  }
+  function waitPlot(){
+    if(retry)clearInterval(retry);
+    if(bindPlot())return;
+    let attempts=0;
+    retry=setInterval(()=>{if(bindPlot()||++attempts>=160){clearInterval(retry);retry=null;}},250);
+  }
+  frame.addEventListener("load",waitPlot);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{loadCountries();waitPlot();},{once:true});
+  else {loadCountries();waitPlot();}
+})();
+</script>
 </body>
 </html>
