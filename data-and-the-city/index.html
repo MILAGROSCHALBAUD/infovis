@@ -4,14 +4,246 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Data &amp; the City</title>
+
   <link rel="stylesheet" href="style.css">
   <script defer src="script.js?v=4"></script>
+
+  <style>
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 30px 0;
+    }
+
+    .quiz-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #9f3159;
+      color: white;
+      border: 1px solid #9f3159;
+      border-radius: 30px;
+      padding: 13px 26px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .2s ease;
+    }
+
+    .quiz-btn:hover {
+      background: #782141;
+      color: white;
+    }
+
+    .quiz-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .quiz-btn.secondary {
+      background: transparent;
+      color: #9f3159;
+    }
+
+    .quiz-btn.secondary:hover {
+      background: #f5dce7;
+    }
+
+    #dc-quiz[hidden],
+    #dc-quiz [hidden],
+    #dc-quiz-start[hidden] {
+      display: none !important;
+    }
+
+    #dc-quiz {
+      scroll-margin-top: 100px;
+    }
+
+    .quiz-card {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 48px);
+      background: #fff9fa;
+      border: 1px solid #e8d3dc;
+      border-radius: 24px;
+      box-shadow: 0 14px 40px rgba(87,36,59,.06);
+      color: #34212a;
+    }
+
+    .quiz-card h2 {
+      color: #34212a;
+      margin: 20px 0;
+    }
+
+    .quiz-eyebrow {
+      color: #9f3159;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .quiz-progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #79515f;
+      margin-top: 20px;
+    }
+
+    .quiz-progress {
+      height: 6px;
+      background: #eedde4;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 12px 0 30px;
+    }
+
+    #quiz-progress-bar {
+      height: 100%;
+      width: 0;
+      background: #b34f75;
+      border-radius: 10px;
+      transition: width .3s ease;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 17px;
+      background: white;
+      color: #34212a;
+      border: 1px solid #ddc8d1;
+      border-radius: 12px;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .quiz-option:hover {
+      background: #fdf0f5;
+      border-color: #b34f75;
+    }
+
+    .quiz-option.selected {
+      background: #f5dce7;
+      border-color: #9f3159;
+    }
+
+    .quiz-letter {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid #cdaebc;
+      border-radius: 50%;
+      color: #9f3159;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .quiz-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .quiz-skip {
+      display: inline-block;
+      margin-top: 20px;
+      color: #79515f;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+
+    .quiz-privacy {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #79515f;
+      margin: 20px 0 0;
+    }
+
+    .quiz-result-name {
+      font-size: clamp(32px, 6vw, 58px) !important;
+      color: #9f3159 !important;
+      line-height: 1.15;
+    }
+
+    #quiz-scores {
+      display: grid;
+      gap: 18px;
+      margin: 30px 0;
+    }
+
+    .quiz-score-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .quiz-score-track {
+      height: 12px;
+      background: #efdee5;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .quiz-score-fill {
+      height: 100%;
+      border-radius: 20px;
+      transition: width .6s ease;
+    }
+
+    .quiz-btn:focus-visible,
+    .quiz-option:focus-visible {
+      outline: 3px solid #9784C5;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .quiz-actions {
+        flex-direction: column;
+      }
+
+      .quiz-card {
+        padding: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .quiz-btn,
+      .quiz-option,
+      #quiz-progress-bar,
+      .quiz-score-fill {
+        transition: none;
+      }
+    }
+  </style>
+
 </head>
 
 <body>
 
   <header>
     <a class="brand" href="#top">D&amp;C</a>
+
     <nav>
       <a href="#girls">Girls</a>
       <a href="#online">Online</a>
@@ -24,13 +256,41 @@
   <main id="top">
 
     <section class="hero">
-      <p class="eyebrow">A WHATSAPP DATA STORY · BUENOS AIRES · 2026</p>
+
+      <p class="eyebrow">
+        A WHATSAPP DATA STORY · BUENOS AIRES · 2026
+      </p>
 
       <h1>Data &amp; the <em>City</em></h1>
 
-      <p class="tagline">Four girls. One master's degree. Thousands of messages.</p>
+      <p class="tagline">
+        Four girls. One master's degree. Thousands of messages.
+      </p>
 
-      <p>Cuatro compañeras de maestría, un grupo de WhatsApp y una historia contada a través de datos. ¿Qué dicen nuestras conversaciones sobre la forma en que nos comunicamos?</p>
+      <p>
+        Cuatro compañeras de maestría, un grupo de WhatsApp
+        y una historia contada a través de datos.
+        ¿Qué dicen nuestras conversaciones sobre la forma
+        en que nos comunicamos?
+      </p>
+
+      <div class="quiz-actions">
+
+        <button
+          type="button"
+          class="quiz-btn"
+          id="dc-quiz-start"
+          aria-controls="dc-quiz"
+          aria-expanded="false"
+          hidden>
+          Discover your character
+        </button>
+
+        <a class="quiz-btn secondary" href="#girls">
+          Ir directo a los datos
+        </a>
+
+      </div>
 
       <div class="stats">
         <div><strong>3.065</strong>mensajes</div>
@@ -38,8 +298,129 @@
         <div><strong>133</strong>días observados</div>
       </div>
 
-      <p class="small">18 de julio — 27 de noviembre de 2026</p>
+      <p class="small">
+        18 de julio — 27 de noviembre de 2026
+      </p>
+
     </section>
+
+
+    <!-- TEST INTERACTIVO -->
+
+    <section id="dc-quiz" hidden>
+
+      <div class="quiz-card">
+
+        <p class="quiz-eyebrow">Which girl are you?</p>
+
+        <div id="quiz-questions">
+
+          <div class="quiz-progress-text">
+            <span id="quiz-step">Pregunta 1 de 10</span>
+            <span>2 minutos</span>
+          </div>
+
+          <div
+            class="quiz-progress"
+            role="progressbar"
+            id="quiz-progress"
+            aria-label="Progreso del test"
+            aria-valuemin="0"
+            aria-valuemax="10"
+            aria-valuenow="0">
+
+            <div id="quiz-progress-bar"></div>
+
+          </div>
+
+          <h2 id="quiz-question" tabindex="-1"></h2>
+
+          <div
+            class="quiz-options"
+            id="quiz-options"
+            role="group"
+            aria-labelledby="quiz-question">
+          </div>
+
+          <div class="quiz-controls">
+
+            <button
+              type="button"
+              class="quiz-btn secondary"
+              id="quiz-back">
+              Anterior
+            </button>
+
+            <button
+              type="button"
+              class="quiz-btn"
+              id="quiz-next"
+              disabled>
+              Siguiente
+            </button>
+
+          </div>
+
+          <a href="#girls" class="quiz-skip" id="quiz-skip">
+            Prefiero saltar el test e ir a los datos
+          </a>
+
+          <p class="quiz-privacy">
+            Tus respuestas se procesan únicamente en tu navegador.
+            No solicitamos acceso a WhatsApp ni almacenamos
+            tus respuestas.
+          </p>
+
+        </div>
+
+
+        <!-- RESULTADO DEL TEST -->
+
+        <div id="quiz-result" hidden>
+
+          <p class="quiz-eyebrow">
+            Your Data &amp; the City match
+          </p>
+
+          <h2
+            class="quiz-result-name"
+            id="quiz-result-title"
+            tabindex="-1">
+          </h2>
+
+          <p id="quiz-result-description"></p>
+
+          <div id="quiz-scores"></div>
+
+          <p class="quiz-privacy">
+            Los porcentajes representan la proporción de respuestas
+            asociadas a cada personaje. Este test es recreativo
+            y no constituye una evaluación psicológica.
+          </p>
+
+          <div class="quiz-controls">
+
+            <button
+              type="button"
+              class="quiz-btn secondary"
+              id="quiz-restart">
+              Repetir el test
+            </button>
+
+            <a href="#girls" class="quiz-btn">
+              Explorar los datos
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- MEET THE GIRLS -->
 
     <section id="girls">
 
@@ -47,7 +428,11 @@
 
       <h2>¿Qué personaje de Sex and the City somos?</h2>
 
-      <p>Una misma conversación, cuatro estilos distintos. A partir de indicadores de comunicación, asignamos a cada integrante un personaje de la serie.</p>
+      <p>
+        Una misma conversación, cuatro estilos distintos.
+        A partir de indicadores de comunicación, asignamos
+        a cada integrante un personaje de la serie.
+      </p>
 
       <div class="legend">
         <span style="--c:#D47B9F">Carrie</span>
@@ -57,27 +442,42 @@
       </div>
 
       <figure>
+
         <div class="tableau">
+
           <iframe
             title="Meet the Girls — Tableau"
             src="https://public.tableau.com/views/Girls_17958241176400/Dashboard1?:showVizHome=no&amp;:embed=yes"
             loading="lazy"
             allowfullscreen>
           </iframe>
+
         </div>
 
         <figcaption>
-          <a href="https://public.tableau.com/views/Girls_17958241176400/Dashboard1"
-             target="_blank"
-             rel="noopener">
+
+          <a
+            href="https://public.tableau.com/views/Girls_17958241176400/Dashboard1"
+            target="_blank"
+            rel="noopener">
             Abrir en Tableau Public
           </a>
+
         </figcaption>
+
       </figure>
 
-      <p class="insight">Carrie concentra el 32,56% de los mensajes; Samantha destaca por sus exclamaciones, Charlotte por sus expresiones de apoyo y Miranda por sus preguntas en términos absolutos.</p>
+      <p class="insight">
+        Carrie concentra el 32,56% de los mensajes;
+        Samantha destaca por sus exclamaciones,
+        Charlotte por sus expresiones de apoyo y
+        Miranda por sus preguntas en términos absolutos.
+      </p>
 
     </section>
+
+
+    <!-- ALWAYS ONLINE -->
 
     <section id="online">
 
@@ -85,9 +485,13 @@
 
       <h2>¿Cuándo cobra vida nuestro grupo?</h2>
 
-      <p>La actividad del chat tiene su propio ritmo. Exploramos los patrones temporales de los mensajes.</p>
+      <p>
+        La actividad del chat tiene su propio ritmo.
+        Exploramos los patrones temporales de los mensajes.
+      </p>
 
       <figure>
+
         <iframe
           class="flourish"
           title="Always Online — Flourish"
@@ -97,17 +501,27 @@
         </iframe>
 
         <figcaption>
-          <a href="https://public.flourish.studio/visualisation/31066567/"
-             target="_blank"
-             rel="noopener">
+
+          <a
+            href="https://public.flourish.studio/visualisation/31066567/"
+            target="_blank"
+            rel="noopener">
             Abrir en Flourish
           </a>
+
         </figcaption>
+
       </figure>
 
-      <p class="insight">Registramos actividad en 73 de los 133 días observados. La hora con mayor volumen agregado fue las 17.</p>
+      <p class="insight">
+        Registramos actividad en 73 de los 133 días observados.
+        La hora con mayor volumen agregado fue las 17.
+      </p>
 
     </section>
+
+
+    <!-- THE CONNECTIONS -->
 
     <section id="connections">
 
@@ -115,11 +529,12 @@
 
       <h2>¿Cómo fluye la conversación entre las cuatro?</h2>
 
-      <p>El diagrama representa los cambios de interlocutora entre mensajes consecutivos dentro de una misma sesión.</p>
+      <p>
+        El diagrama representa los cambios de interlocutora
+        entre mensajes consecutivos dentro de una misma sesión.
+      </p>
 
       <figure>
-
-        <!-- RAWGraphs responsive e interactivo -->
 
         <div style="
           position:relative;
@@ -148,14 +563,23 @@
         </div>
 
         <figcaption>
-          RAWGraphs · Transiciones entre integrantes, no respuestas directas.
+          RAWGraphs · Transiciones entre integrantes,
+          no respuestas directas.
         </figcaption>
 
       </figure>
 
-      <p class="insight">Carrie y Miranda concentran 416 de las 1.614 transiciones entre integrantes (25,77%). El volumen de participación también influye en este resultado.</p>
+      <p class="insight">
+        Carrie y Miranda concentran 416 de las 1.614
+        transiciones entre integrantes (25,77%).
+        El volumen de participación también influye
+        en este resultado.
+      </p>
 
     </section>
+
+
+    <!-- THE PLOT TWISTS -->
 
     <section id="twists">
 
@@ -163,9 +587,14 @@
 
       <h2>¿Qué días revolucionaron nuestro chat?</h2>
 
-      <p>Algunos días concentran una parte considerable de la conversación. La serie temporal permite identificar esos momentos.</p>
+      <p>
+        Algunos días concentran una parte considerable
+        de la conversación. La serie temporal permite
+        identificar esos momentos.
+      </p>
 
       <figure>
+
         <iframe
           class="datawrapper"
           title="Evolución temporal — Datawrapper"
@@ -174,17 +603,28 @@
         </iframe>
 
         <figcaption>
-          <a href="https://datawrapper.dwcdn.net/tsQtc/1/"
-             target="_blank"
-             rel="noopener">
+
+          <a
+            href="https://datawrapper.dwcdn.net/tsQtc/1/"
+            target="_blank"
+            rel="noopener">
             Abrir en Datawrapper
           </a>
+
         </figcaption>
+
       </figure>
 
-      <p class="insight">El 19 de julio fue el día de mayor actividad, con 288 mensajes. Los cuatro días de mayor volumen reunieron el 29,62% del total.</p>
+      <p class="insight">
+        El 19 de julio fue el día de mayor actividad,
+        con 288 mensajes. Los cuatro días de mayor
+        volumen reunieron el 29,62% del total.
+      </p>
 
     </section>
+
+
+    <!-- METODOLOGÍA -->
 
     <section id="method">
 
@@ -193,26 +633,77 @@
       <h2>Detrás de cada mensaje</h2>
 
       <details open>
+
         <summary>Datos y procesamiento</summary>
 
-        <p>Exportación de WhatsApp del 18/07 al 27/11/2026. Se procesaron 3.065 mensajes con Python, de los cuales 2.767 fueron de texto. Se calcularon indicadores de actividad, contenido y participación. Las sesiones se separaron por pausas de al menos 60 minutos.</p>
+        <p>
+          Exportación de WhatsApp del 18/07 al 27/11/2026.
+          Se procesaron 3.065 mensajes con Python,
+          de los cuales 2.767 fueron de texto.
+          Se calcularon indicadores de actividad,
+          contenido y participación. Las sesiones
+          se separaron por pausas de al menos 60 minutos.
+        </p>
+
       </details>
 
       <details>
+
         <summary>Asignación de personajes</summary>
 
-        <p>Se normalizaron indicadores entre las cuatro integrantes mediante Min-Max y se combinaron con ponderaciones definidas para cada personaje. Se utilizó el algoritmo húngaro para maximizar la afinidad conjunta con una asignación uno a uno. Los puntajes son relativos al grupo y no representan probabilidades ni evaluaciones psicológicas. Los indicadores textuales dependen de reglas y diccionarios, por lo que no capturan todos los matices del lenguaje.</p>
+        <p>
+          Se normalizaron indicadores entre las cuatro
+          integrantes mediante Min-Max y se combinaron
+          con ponderaciones definidas para cada personaje.
+          Se utilizó el algoritmo húngaro para maximizar
+          la afinidad conjunta con una asignación uno a uno.
+          Los puntajes son relativos al grupo y no representan
+          probabilidades ni evaluaciones psicológicas.
+          Los indicadores textuales dependen de reglas
+          y diccionarios, por lo que no capturan todos
+          los matices del lenguaje.
+        </p>
+
       </details>
 
       <details>
+
+        <summary>Test interactivo</summary>
+
+        <p>
+          El cuestionario utiliza diez preguntas de autopercepción
+          sobre hábitos de comunicación. Cada respuesta suma un
+          punto al arquetipo asociado. Los porcentajes corresponden
+          a la proporción de respuestas asignadas a cada personaje.
+          En caso de empate, se muestran los personajes empatados.
+          Este mecanismo es recreativo e independiente del
+          análisis original de WhatsApp y del algoritmo húngaro.
+          Las respuestas no se almacenan ni se envían a un servidor.
+        </p>
+
+      </details>
+
+      <details>
+
         <summary>Privacidad y limitaciones</summary>
 
-        <p>Se utilizan pseudónimos y datos agregados. No se incluye la exportación original. Las transiciones no prueban cercanía ni respuestas directas. Julio y noviembre son meses parciales.</p>
+        <p>
+          Se utilizan pseudónimos y datos agregados.
+          No se incluye la exportación original.
+          Las transiciones no prueban cercanía ni respuestas
+          directas. Julio y noviembre son meses parciales.
+        </p>
+
       </details>
 
       <h3>Una conversación, cuatro maneras de participar</h3>
 
-      <p>El análisis revela estilos complementarios y ritmos compartidos. No busca definir personalidades reales, sino explorar cómo una experiencia cotidiana puede convertirse en una historia de datos.</p>
+      <p>
+        El análisis revela estilos complementarios y ritmos
+        compartidos. No busca definir personalidades reales,
+        sino explorar cómo una experiencia cotidiana puede
+        convertirse en una historia de datos.
+      </p>
 
     </section>
 
@@ -221,6 +712,471 @@
   <footer>
     DATA &amp; THE CITY · Visualización de Datos Personales · 2026
   </footer>
+
+
+  <!-- JAVASCRIPT DEL TEST -->
+
+  <script>
+
+    (() => {
+
+      const characters = {
+        Carrie: {
+          color: "#D47B9F",
+          description:
+            "Sos expresiva, curiosa y te encanta compartir historias, detalles y pensamientos con el grupo."
+        },
+
+        Samantha: {
+          color: "#D34C57",
+          description:
+            "Sos espontánea, frontal y tenés una energía que transforma cualquier conversación en un momento divertido."
+        },
+
+        Charlotte: {
+          color: "#75A387",
+          description:
+            "Sos cercana y atenta. Te importa cómo están tus amigas y siempre encontrás maneras de acompañarlas."
+        },
+
+        Miranda: {
+          color: "#9784C5",
+          description:
+            "Sos práctica, analítica y directa. Hacés preguntas, ordenás ideas y ayudás a encontrar soluciones."
+        }
+      };
+
+
+      const questions = [
+
+        {
+          question: "Cuando una amiga cuenta algo importante, ¿cómo reaccionás?",
+          options: [
+            ["Le pido que me cuente todos los detalles.", "Carrie"],
+            ["Le mando una reacción entusiasta y algún comentario divertido.", "Samantha"],
+            ["Le pregunto cómo se siente y le doy apoyo.", "Charlotte"],
+            ["Le hago preguntas concretas para entender la situación.", "Miranda"]
+          ]
+        },
+
+        {
+          question: "¿Cómo suelen ser tus mensajes?",
+          options: [
+            ["Directos y al punto.", "Miranda"],
+            ["Cálidos, con palabras de cariño.", "Charlotte"],
+            ["Largos, con contexto y anécdotas.", "Carrie"],
+            ["Espontáneos, con humor y exclamaciones.", "Samantha"]
+          ]
+        },
+
+        {
+          question: "Si el grupo lleva horas en silencio, ¿qué hacés?",
+          options: [
+            ["Mando un meme o un comentario inesperado.", "Samantha"],
+            ["Pregunto cómo están todas.", "Charlotte"],
+            ["Comparto algo que me pasó durante el día.", "Carrie"],
+            ["Escribo si tengo algo concreto que consultar.", "Miranda"]
+          ]
+        },
+
+        {
+          question: "Cuando surge un problema en el grupo, ¿qué aportás?",
+          options: [
+            ["Escucho y trato de que todas se sientan acompañadas.", "Charlotte"],
+            ["Propongo una solución práctica.", "Miranda"],
+            ["Intento entender las emociones y la historia detrás.", "Carrie"],
+            ["Le pongo humor para distender el ambiente.", "Samantha"]
+          ]
+        },
+
+        {
+          question: "¿Qué recurso usás más al escribir?",
+          options: [
+            ["Preguntas específicas para entender mejor.", "Miranda"],
+            ["Exclamaciones y reacciones intensas.", "Samantha"],
+            ["Corazones o expresiones de cariño.", "Charlotte"],
+            ["Anécdotas y comentarios sobre lo que pienso.", "Carrie"]
+          ]
+        },
+
+        {
+          question: "En una conversación sobre un fin de semana, ¿qué te interesa más?",
+          options: [
+            ["Que me cuenten qué pasó, desde el principio.", "Carrie"],
+            ["Las historias más graciosas o sorprendentes.", "Samantha"],
+            ["Cómo se sintieron y si la pasaron bien.", "Charlotte"],
+            ["Qué planes hay y qué tenemos que coordinar.", "Miranda"]
+          ]
+        },
+
+        {
+          question: "¿Qué hacés cuando alguien comparte una buena noticia?",
+          options: [
+            ["La celebro con mucho entusiasmo.", "Samantha"],
+            ["Le mando un mensaje afectuoso de felicitación.", "Charlotte"],
+            ["Le pregunto qué viene después o cómo lo logró.", "Miranda"],
+            ["Le pido que me cuente cómo pasó todo.", "Carrie"]
+          ]
+        },
+
+        {
+          question: "Cuando se acerca una entrega de la maestría, ¿cuál es tu aporte?",
+          options: [
+            ["Me aseguro de que nadie se quede atrás.", "Charlotte"],
+            ["Organizo las tareas y confirmo los plazos.", "Miranda"],
+            ["Comparto cómo voy viviendo el proceso.", "Carrie"],
+            ["Levanto el ánimo con chistes y energía.", "Samantha"]
+          ]
+        },
+
+        {
+          question: "¿Qué tipo de mensaje enviás más naturalmente?",
+          options: [
+            ["¿Cómo lo resolvemos?", "Miranda"],
+            ["¡No saben lo que acaba de pasar!", "Samantha"],
+            ["Estoy para lo que necesites.", "Charlotte"],
+            ["Les tengo que contar todo lo que me pasó.", "Carrie"]
+          ]
+        },
+
+        {
+          question: "¿Cómo te gustaría que tus amigas describieran tu aporte al chat?",
+          options: [
+            ["La que siempre tiene una historia para compartir.", "Carrie"],
+            ["La que escucha y contiene.", "Charlotte"],
+            ["La que pone orden cuando hace falta.", "Miranda"],
+            ["La que le da energía y diversión al grupo.", "Samantha"]
+          ]
+        }
+
+      ];
+
+
+      const get = id => document.getElementById(id);
+
+      const quiz = get("dc-quiz");
+      const start = get("dc-quiz-start");
+      const next = get("quiz-next");
+      const back = get("quiz-back");
+      const optionsContainer = get("quiz-options");
+
+      let currentQuestion = 0;
+      let answers = Array(questions.length).fill(null);
+
+      start.hidden = false;
+
+
+      function scrollToQuiz(element) {
+
+        element.focus({ preventScroll: true });
+
+        quiz.scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "auto" : "smooth",
+          block: "start"
+        });
+
+      }
+
+
+      function updateProgress() {
+
+        const answered = answers.filter(
+          answer => answer !== null
+        ).length;
+
+        const progress = answered / questions.length * 100;
+
+        get("quiz-progress-bar").style.width = progress + "%";
+
+        get("quiz-progress").setAttribute(
+          "aria-valuenow", answered
+        );
+
+      }
+
+
+      function renderQuestion() {
+
+        const q = questions[currentQuestion];
+
+        get("quiz-questions").hidden = false;
+        get("quiz-result").hidden = true;
+
+        get("quiz-step").textContent =
+          "Pregunta " + (currentQuestion + 1) +
+          " de " + questions.length;
+
+        get("quiz-question").textContent = q.question;
+
+        optionsContainer.replaceChildren();
+
+        q.options.forEach(([label, character], index) => {
+
+          const button = document.createElement("button");
+
+          button.type = "button";
+          button.className = "quiz-option";
+
+          const selected =
+            answers[currentQuestion] === character;
+
+          button.classList.toggle("selected", selected);
+
+          button.setAttribute(
+            "aria-pressed", String(selected)
+          );
+
+          const letter = document.createElement("span");
+
+          letter.className = "quiz-letter";
+          letter.textContent = "ABCD"[index];
+          letter.setAttribute("aria-hidden", "true");
+
+          button.append(
+            letter,
+            document.createTextNode(label)
+          );
+
+          button.addEventListener("click", () => {
+
+            answers[currentQuestion] = character;
+
+            optionsContainer
+              .querySelectorAll(".quiz-option")
+              .forEach(option => {
+
+                option.classList.toggle(
+                  "selected", option === button
+                );
+
+                option.setAttribute(
+                  "aria-pressed",
+                  String(option === button)
+                );
+
+              });
+
+            next.disabled = false;
+
+            updateProgress();
+
+          });
+
+          optionsContainer.appendChild(button);
+
+        });
+
+        back.disabled = currentQuestion === 0;
+
+        next.disabled = answers[currentQuestion] === null;
+
+        next.textContent =
+          currentQuestion === questions.length - 1
+            ? "Ver mi resultado"
+            : "Siguiente";
+
+        updateProgress();
+
+        scrollToQuiz(get("quiz-question"));
+
+      }
+
+
+      function showResult() {
+
+        if (answers.some(answer => answer === null)) {
+          return;
+        }
+
+        const scores = {
+          Carrie: 0,
+          Samantha: 0,
+          Charlotte: 0,
+          Miranda: 0
+        };
+
+        answers.forEach(character => {
+          scores[character]++;
+        });
+
+        const ranking = Object.entries(scores)
+          .sort((a, b) => b[1] - a[1]);
+
+        const maxScore = ranking[0][1];
+
+        const winners = ranking
+          .filter(([name, score]) => score === maxScore)
+          .map(([name]) => name);
+
+        get("quiz-questions").hidden = true;
+        get("quiz-result").hidden = false;
+
+        if (winners.length === 1) {
+
+          const winner = winners[0];
+
+          get("quiz-result-title").textContent =
+            "¡Sos " + winner + "!";
+
+          get("quiz-result-title").style.setProperty(
+            "color",
+            characters[winner].color,
+            "important"
+          );
+
+          get("quiz-result-description").textContent =
+            characters[winner].description;
+
+        } else {
+
+          get("quiz-result-title").textContent =
+            "¡Sos una mezcla de " +
+            winners.join(" y ") + "!";
+
+          get("quiz-result-title").style.setProperty(
+            "color", "#9f3159", "important"
+          );
+
+          get("quiz-result-description").textContent =
+            "Tus respuestas muestran una afinidad compartida entre estos personajes. ¡Tu estilo no tiene que encajar en uno solo!";
+
+        }
+
+        const scoresContainer = get("quiz-scores");
+
+        scoresContainer.replaceChildren();
+
+        ranking.forEach(([name, score]) => {
+
+          const percentage = Math.round(
+            score / questions.length * 100
+          );
+
+          const row = document.createElement("div");
+
+          const label = document.createElement("div");
+          label.className = "quiz-score-label";
+
+          const nameLabel = document.createElement("span");
+          nameLabel.textContent = name;
+
+          const valueLabel = document.createElement("span");
+          valueLabel.textContent = percentage + "%";
+
+          label.append(nameLabel, valueLabel);
+
+          const track = document.createElement("div");
+          track.className = "quiz-score-track";
+          track.setAttribute("aria-hidden", "true");
+
+          const fill = document.createElement("div");
+          fill.className = "quiz-score-fill";
+          fill.style.width = percentage + "%";
+          fill.style.background = characters[name].color;
+
+          track.appendChild(fill);
+
+          row.append(label, track);
+
+          scoresContainer.appendChild(row);
+
+        });
+
+        scrollToQuiz(get("quiz-result-title"));
+
+      }
+
+
+      function restartQuiz() {
+
+        currentQuestion = 0;
+
+        answers = Array(questions.length).fill(null);
+
+        quiz.hidden = false;
+
+        start.setAttribute("aria-expanded", "true");
+
+        renderQuestion();
+
+      }
+
+
+      start.addEventListener("click", () => {
+
+        if (quiz.hidden) {
+
+          restartQuiz();
+
+        } else {
+
+          const target = get("quiz-result").hidden
+            ? get("quiz-question")
+            : get("quiz-result-title");
+
+          scrollToQuiz(target);
+
+        }
+
+      });
+
+
+      next.addEventListener("click", () => {
+
+        if (answers[currentQuestion] === null) {
+          return;
+        }
+
+        if (currentQuestion < questions.length - 1) {
+
+          currentQuestion++;
+
+          renderQuestion();
+
+        } else {
+
+          showResult();
+
+        }
+
+      });
+
+
+      back.addEventListener("click", () => {
+
+        if (currentQuestion > 0) {
+
+          currentQuestion--;
+
+          renderQuestion();
+
+        }
+
+      });
+
+
+      get("quiz-restart").addEventListener(
+        "click", restartQuiz
+      );
+
+
+      get("quiz-skip").addEventListener("click", () => {
+
+        quiz.hidden = true;
+
+        currentQuestion = 0;
+
+        answers = Array(questions.length).fill(null);
+
+        start.setAttribute("aria-expanded", "false");
+
+      });
+
+    })();
+
+  </script>
 
 </body>
 </html>
